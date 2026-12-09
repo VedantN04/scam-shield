@@ -1,70 +1,70 @@
-import { useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import {
-  ArrowRight, Ban, BookOpen, ClipboardList, Languages, Megaphone, MessageSquareWarning, Phone, QrCode, Search,
-  ShieldCheck, TrendingUp, AtSign,
-} from 'lucide-react'
+import { Ban, BookOpen, ClipboardList, Languages, Megaphone, MessageSquareWarning, QrCode, Search } from 'lucide-react'
+import { getBlocked, getReports } from '../../store.js'
 import { useBlocked, useLang, useReports } from '../../hooks/useStore.js'
 import { t } from '../../layout/i18n.js'
-import { RiskBadge } from '../../layout/ui.jsx'
-import PhoneMockup from './PhoneMockup.jsx'
-import { EXAMPLES, SCAM_NAMES, homeStats, trendingAlerts } from './homeData.js'
+import LivePreview from './LivePreview.jsx'
+import { EXAMPLES, SCAM_PHRASES, SPECIMEN, homeStats, trendingAlerts } from './homeData.js'
 
 const L = (o, lang) => o[lang] ?? o.en
 
-const FEATURES = [
+const BEFORE = [
   {
     to: '/check', icon: MessageSquareWarning,
-    title: { en: 'Message & link checker', hi: 'मैसेज और लिंक चेकर', mr: 'मेसेज आणि लिंक तपासणी' },
+    title: { en: 'Check a message or link', hi: 'मैसेज या लिंक जाँचें', mr: 'मेसेज किंवा लिंक तपासा' },
     desc: {
-      en: 'Spots urgency, threats, OTP requests and lookalike links in any SMS or WhatsApp message.',
-      hi: 'किसी भी SMS या WhatsApp मैसेज में जल्दबाज़ी, धमकी, OTP माँग और नकली लिंक पकड़ता है।',
-      mr: 'कोणत्याही SMS किंवा WhatsApp मेसेजमधील घाई, धमकी, OTP मागणी आणि बनावट लिंक ओळखते.',
-    },
-  },
-  {
-    to: '/check', icon: Languages,
-    title: { en: 'Multilingual detection', hi: 'बहुभाषी पहचान', mr: 'बहुभाषिक ओळख' },
-    desc: {
-      en: 'Understands English, Hindi, Marathi and Hinglish — the way scammers actually write.',
-      hi: 'अंग्रेज़ी, हिंदी, मराठी और हिंग्लिश समझता है — जैसे ठग असल में लिखते हैं।',
-      mr: 'इंग्रजी, हिंदी, मराठी आणि हिंग्लिश समजते — जसे फसवणूक करणारे लिहितात.',
+      en: 'Finds fake deadlines, threats, OTP requests and lookalike bank links.',
+      hi: 'नकली डेडलाइन, धमकी, OTP की माँग और बैंक जैसे दिखने वाले नकली लिंक पकड़ता है।',
+      mr: 'खोटी मुदत, धमकी, OTP ची मागणी आणि बँकेसारख्या दिसणाऱ्या बनावट लिंक ओळखते.',
     },
   },
   {
     to: '/check', icon: QrCode,
-    title: { en: 'QR & UPI payment safety', hi: 'QR और UPI पेमेंट सुरक्षा', mr: 'QR आणि UPI पेमेंट सुरक्षा' },
+    title: { en: 'Check a QR code or UPI ID', hi: 'QR कोड या UPI ID जाँचें', mr: 'QR कोड किंवा UPI ID तपासा' },
     desc: {
-      en: 'Scan a QR or paste a UPI ID to catch fake refunds and “collect” requests before you pay.',
-      hi: 'पेमेंट से पहले QR स्कैन करें या UPI ID पेस्ट करें और नकली रिफंड पकड़ें।',
-      mr: 'पैसे देण्यापूर्वी QR स्कॅन करा किंवा UPI ID पेस्ट करा आणि बनावट रिफंड ओळखा.',
+      en: 'Shows who you are really paying, and warns about “refunds” that take money.',
+      hi: 'दिखाता है कि आप असल में किसे पैसे भेज रहे हैं, और पैसे लेने वाले “रिफंड” से सावधान करता है।',
+      mr: 'तुम्ही खरे पैसे कोणाला पाठवत आहात ते दाखवते, आणि पैसे घेणाऱ्या “रिफंड” बद्दल सावध करते.',
     },
   },
   {
-    to: '/alerts', icon: Ban,
-    title: { en: 'Scam number blocking', hi: 'स्कैम नंबर ब्लॉक करें', mr: 'फसवे नंबर ब्लॉक करा' },
+    to: '/check', icon: Languages,
+    title: { en: 'Reads Hindi, Marathi and Hinglish', hi: 'हिंदी, मराठी और हिंग्लिश समझता है', mr: 'हिंदी, मराठी आणि हिंग्लिश समजते' },
     desc: {
-      en: 'Keep a blocklist of scam numbers and get step-by-step help to block them on your phone.',
-      hi: 'स्कैम नंबरों की ब्लॉकलिस्ट रखें और फ़ोन पर ब्लॉक करने के आसान स्टेप्स पाएँ।',
-      mr: 'फसव्या नंबरांची ब्लॉकलिस्ट ठेवा आणि फोनवर ब्लॉक करण्याच्या सोप्या पायऱ्या मिळवा.',
+      en: 'Scam messages are rarely in clean English. The checker understands how they are actually written.',
+      hi: 'स्कैम मैसेज शायद ही साफ़ अंग्रेज़ी में होते हैं। चेकर समझता है कि वे असल में कैसे लिखे जाते हैं।',
+      mr: 'फसवे मेसेज क्वचितच शुद्ध इंग्रजीत असतात. ते प्रत्यक्षात कसे लिहिले जातात ते तपासणी समजते.',
+    },
+  },
+]
+
+const AFTER = [
+  {
+    to: '/alerts', icon: Ban,
+    title: { en: 'Block the number', hi: 'नंबर ब्लॉक करें', mr: 'नंबर ब्लॉक करा' },
+    desc: {
+      en: 'Add it to your blocklist and follow the steps to block it on your phone.',
+      hi: 'इसे अपनी ब्लॉकलिस्ट में जोड़ें और फ़ोन पर ब्लॉक करने के स्टेप्स देखें।',
+      mr: 'तो ब्लॉकलिस्टमध्ये जोडा आणि फोनवर ब्लॉक करण्याच्या पायऱ्या पहा.',
     },
   },
   {
     to: '/report', icon: ClipboardList,
-    title: { en: 'Report & track', hi: 'रिपोर्ट और ट्रैक करें', mr: 'तक्रार आणि मागोवा' },
+    title: { en: 'Report it and track it', hi: 'रिपोर्ट करें और ट्रैक करें', mr: 'तक्रार करा आणि मागोवा घ्या' },
     desc: {
-      en: 'Report a scam in a minute, get a tracking ID and follow reviewer updates.',
-      hi: 'एक मिनट में स्कैम रिपोर्ट करें, ट्रैकिंग ID पाएँ और अपडेट देखें।',
-      mr: 'एका मिनिटात तक्रार करा, ट्रॅकिंग ID मिळवा आणि अपडेट पहा.',
+      en: 'Get a tracking ID and see when a reviewer acts on your report.',
+      hi: 'ट्रैकिंग ID पाएँ और देखें कि समीक्षक कब आपकी रिपोर्ट पर कार्रवाई करते हैं।',
+      mr: 'ट्रॅकिंग ID मिळवा आणि परीक्षक तुमच्या तक्रारीवर कधी कारवाई करतात ते पहा.',
     },
   },
   {
     to: '/learn', icon: BookOpen,
-    title: { en: 'Learn & quiz', hi: 'सीखें और क्विज़', mr: 'शिका आणि क्विझ' },
+    title: { en: 'Learn the common tricks', hi: 'आम चालें पहचानना सीखें', mr: 'नेहमीच्या युक्त्या ओळखायला शिका' },
     desc: {
-      en: 'Short lessons on KYC, digital arrest, job and refund scams, with quick quizzes.',
-      hi: 'KYC, डिजिटल अरेस्ट, जॉब और रिफंड स्कैम पर छोटे पाठ और क्विज़।',
-      mr: 'KYC, डिजिटल अरेस्ट, नोकरी आणि रिफंड फसवणुकीवर छोटे धडे आणि क्विझ.',
+      en: 'Five short lessons with quizzes: KYC, electricity bills, digital arrest, job tasks and refunds.',
+      hi: 'क्विज़ के साथ पाँच छोटे पाठ: KYC, बिजली बिल, डिजिटल अरेस्ट, जॉब टास्क और रिफंड।',
+      mr: 'क्विझसह पाच छोटे धडे: KYC, वीज बिल, डिजिटल अरेस्ट, नोकरी टास्क आणि रिफंड.',
     },
   },
 ]
@@ -72,54 +72,72 @@ const FEATURES = [
 const STEPS = [
   {
     icon: Search,
-    title: { en: 'Check', hi: 'जाँचें', mr: 'तपासा' },
+    title: { en: 'Check it', hi: 'जाँचें', mr: 'तपासा' },
     desc: {
-      en: 'Paste the message, link, UPI ID or number. Get a risk score and the exact red flags.',
-      hi: 'मैसेज, लिंक, UPI ID या नंबर पेस्ट करें। रिस्क स्कोर और खतरे के संकेत देखें।',
-      mr: 'मेसेज, लिंक, UPI ID किंवा नंबर पेस्ट करा. धोका स्कोर आणि नेमकी चिन्हे पहा.',
+      en: 'Paste what you received. Every suspicious part is marked, with the reason.',
+      hi: 'जो मिला है उसे पेस्ट करें। हर संदिग्ध हिस्सा कारण के साथ चिह्नित होता है।',
+      mr: 'जे मिळाले ते पेस्ट करा. प्रत्येक संशयास्पद भाग कारणासह चिन्हांकित होतो.',
     },
   },
   {
     icon: ClipboardList,
-    title: { en: 'Report', hi: 'रिपोर्ट करें', mr: 'तक्रार करा' },
+    title: { en: 'Report it', hi: 'रिपोर्ट करें', mr: 'तक्रार करा' },
     desc: {
-      en: 'Report it in one tap. Reviewers verify it and you can track the status.',
-      hi: 'एक टैप में रिपोर्ट करें। समीक्षक जाँच करते हैं और आप स्टेटस देख सकते हैं।',
-      mr: 'एका टॅपमध्ये तक्रार करा. परीक्षक तपासतात आणि तुम्ही स्थिती पाहू शकता.',
+      en: 'One report helps a reviewer connect it to the same number or UPI ID used on others.',
+      hi: 'एक रिपोर्ट से समीक्षक इसे दूसरों पर इस्तेमाल हुए उसी नंबर या UPI ID से जोड़ पाते हैं।',
+      mr: 'एका तक्रारीमुळे परीक्षक ती इतरांवर वापरलेल्या त्याच नंबर किंवा UPI ID शी जोडू शकतात.',
     },
   },
   {
     icon: Megaphone,
-    title: { en: 'Warn others', hi: 'दूसरों को सावधान करें', mr: 'इतरांना सावध करा' },
+    title: { en: 'Warn your people', hi: 'अपनों को सावधान करें', mr: 'आपल्या लोकांना सावध करा' },
     desc: {
-      en: 'Block the number and share a warning on WhatsApp so family and friends stay safe.',
-      hi: 'नंबर ब्लॉक करें और WhatsApp पर चेतावनी भेजें ताकि परिवार सुरक्षित रहे।',
-      mr: 'नंबर ब्लॉक करा आणि WhatsApp वर इशारा पाठवा म्हणजे कुटुंब सुरक्षित राहील.',
+      en: 'Send a ready-made warning to family WhatsApp groups before the same message reaches them.',
+      hi: 'वही मैसेज पहुँचने से पहले परिवार के WhatsApp ग्रुप में तैयार चेतावनी भेजें।',
+      mr: 'तोच मेसेज पोहोचण्यापूर्वी कुटुंबाच्या WhatsApp ग्रुपवर तयार इशारा पाठवा.',
     },
   },
 ]
 
-function SectionTitle({ eyebrow, title, action }) {
-  return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        {eyebrow && <p className="mb-1.5 text-xs font-bold tracking-[0.18em] text-accent uppercase">{eyebrow}</p>}
-        <h2 className="text-2xl font-bold text-fg sm:text-3xl">{title}</h2>
-      </div>
-      {action}
-    </div>
-  )
+const B = ({ children }) => <strong className="font-semibold text-fg tabular-nums">{children}</strong>
+
+/** One plain sentence instead of a big-number strip. */
+function Ledger({ lang }) {
+  const s = homeStats(useReports(), useBlocked())
+  const text = {
+    en: <>The community has reported <B>{s.reports}</B> scams across <B>{s.types}</B> scam types. You've blocked <B>{s.blocked}</B> numbers on this phone. Works in English, हिंदी, मराठी and Hinglish.</>,
+    hi: <>समुदाय ने <B>{s.types}</B> प्रकार के <B>{s.reports}</B> स्कैम रिपोर्ट किए हैं। आपने इस फ़ोन पर <B>{s.blocked}</B> नंबर ब्लॉक किए हैं। English, हिंदी, मराठी और Hinglish में काम करता है।</>,
+    mr: <>समुदायाने <B>{s.types}</B> प्रकारच्या <B>{s.reports}</B> फसवणुकी नोंदवल्या आहेत. तुम्ही या फोनवर <B>{s.blocked}</B> नंबर ब्लॉक केले आहेत. English, हिंदी, मराठी आणि Hinglish मध्ये चालते.</>,
+  }
+  return <p className="max-w-3xl border-l-2 border-accent/60 pl-4 text-[17px] leading-relaxed text-muted">{L(text, lang)}</p>
 }
 
 function Hero({ lang }) {
   const navigate = useNavigate()
   const [text, setText] = useState('')
+  const [sender, setSender] = useState(null)
+  const typed = useDeferredValue(text.trim())
+  const isExample = !typed
+  const shown = typed || SPECIMEN.text
+
+  // Load the checker after first paint so the page itself stays light.
+  const [engine, setEngine] = useState(null)
+  useEffect(() => {
+    let alive = true
+    import('../../checker/index.js').then((m) => alive && setEngine(() => m.analyzeSync))
+    return () => { alive = false }
+  }, [])
+
+  const result = useMemo(
+    () => engine && engine(shown, { lang, reports: getReports(), blocked: getBlocked() }),
+    [engine, shown, lang],
+  )
 
   const submit = (e) => {
-    e?.preventDefault()
+    e.preventDefault()
     const input = text.trim()
     if (!input) {
-      e?.currentTarget?.querySelector?.('textarea')?.focus()
+      e.currentTarget.querySelector('textarea')?.focus()
       return
     }
     navigate('/check', { state: { input } })
@@ -127,55 +145,52 @@ function Hero({ lang }) {
 
   return (
     <section className="relative">
-      {/* Glow behind the hero, bleeding past the content width */}
-      <div className="glow-hero pointer-events-none absolute -inset-x-40 -top-24 -bottom-16 -z-10" aria-hidden="true" />
+      <div className="glow-hero pointer-events-none absolute -inset-x-40 -top-28 -bottom-10 -z-10" aria-hidden="true" />
 
-      <div className="grid items-center gap-12 py-4 lg:grid-cols-[1.15fr_1fr] lg:gap-10 lg:py-10">
-        <div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold text-accent">
-            <ShieldCheck className="h-3.5 w-3.5" /> English · हिंदी · मराठी · Hinglish
-          </span>
-          <h1 className="mt-5 text-4xl leading-[1.08] font-bold tracking-tight text-fg sm:text-5xl lg:text-[3.6rem]">
+      <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-16 lg:pt-6">
+        <div className="lg:pt-8">
+          <h1 className={`type-display max-w-[13ch] text-[3.1rem] text-fg ${lang === 'en' ? 'leading-[0.95]' : 'leading-[1.08]'} sm:text-[4.4rem] lg:text-[5.4rem]`}>
             {t('heroTitle', lang)}
           </h1>
-          <p className="mt-4 max-w-xl text-lg text-muted">{t('heroSub', lang)}</p>
+          <p className="mt-6 max-w-[46ch] text-lg leading-relaxed text-muted sm:text-xl">{t('heroLead', lang)}</p>
 
-          <form
-            onSubmit={submit}
-            className="mt-7 rounded-2xl border border-border-strong bg-surface/90 p-2 shadow-card transition focus-within:border-accent/60 focus-within:shadow-glow"
-          >
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-              <label className="flex flex-1 items-start gap-3 px-3 pt-3 sm:pb-3">
-                <Search className="mt-0.5 h-5 w-5 shrink-0 text-faint" />
+          <form onSubmit={submit} className="relative mt-9 max-w-2xl">
+            {/* gradient hairline: the only gradient on the form */}
+            <div className="bg-scan absolute inset-x-6 -top-px h-px opacity-70" aria-hidden="true" />
+            <div className="flex flex-col gap-2 rounded-2xl border border-border-strong bg-surface p-2 transition-colors focus-within:border-accent/70 sm:flex-row sm:items-stretch">
+              <label className="flex-1">
                 <span className="sr-only">{t('inputPlaceholder', lang)}</span>
                 <textarea
-                  rows={2}
+                  rows={3}
                   value={text}
-                  onChange={(e) => setText(e.target.value)}
+                  onChange={(e) => { setText(e.target.value); setSender(null) }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) submit(e)
                   }}
                   placeholder={t('inputPlaceholder', lang)}
-                  className="w-full resize-none bg-transparent text-base text-fg outline-none placeholder:text-faint sm:text-lg"
+                  className="block h-full w-full resize-none rounded-xl bg-transparent px-3.5 py-3 text-[17px] leading-snug text-fg outline-none placeholder:text-faint focus-visible:outline-none"
                 />
               </label>
               <button
                 type="submit"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-base font-bold text-bg transition hover:bg-accent-strong"
+                className="rounded-xl bg-accent px-7 py-3.5 text-lg font-bold text-bg transition-colors hover:bg-accent-strong sm:self-stretch"
               >
-                {t('check', lang)} <ArrowRight className="h-4.5 w-4.5" />
+                {t('check', lang)}
               </button>
             </div>
           </form>
 
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="text-sm text-faint">{t('tryExample', lang)}</span>
+          <div className="mt-4 flex flex-wrap items-center gap-x-1 gap-y-2 text-[15px]">
+            <span className="mr-1 text-faint">{t('examplesLabel', lang)}</span>
             {EXAMPLES.map((ex) => (
               <button
                 key={ex.label}
                 type="button"
-                onClick={() => setText(ex.text)}
-                className="rounded-full border border-border bg-surface px-3 py-1 text-sm font-medium text-muted transition hover:border-accent/50 hover:text-accent"
+                onClick={() => { setText(ex.text); setSender(ex.sender) }}
+                aria-pressed={text === ex.text}
+                className={`rounded-lg px-2.5 py-1 font-medium underline decoration-dotted underline-offset-4 transition-colors ${
+                  text === ex.text ? 'bg-accent/12 text-accent decoration-accent' : 'text-muted decoration-faint hover:text-fg'
+                }`}
               >
                 {ex.label}
               </button>
@@ -183,97 +198,73 @@ function Hero({ lang }) {
           </div>
         </div>
 
-        <div className="lg:pl-6">
-          <PhoneMockup />
-        </div>
+        <LivePreview
+          text={shown}
+          result={result}
+          isExample={isExample}
+          sender={isExample ? SPECIMEN.sender : sender || t('unknownSender', lang)}
+          lang={lang}
+        />
       </div>
     </section>
   )
 }
 
-function StatsStrip({ lang }) {
-  const stats = homeStats(useReports(), useBlocked())
-  const items = [
-    { value: stats.reports, label: t('statReports', lang), tone: 'text-danger' },
-    { value: stats.blocked, label: t('statBlocked', lang), tone: 'text-warning' },
-    { value: stats.types, label: t('statTypes', lang), tone: 'text-accent' },
-    { value: stats.languages, label: t('statLangs', lang), tone: 'text-safe' },
-  ]
+function ActionList({ title, items, lang, tone }) {
   return (
-    <section className="grid grid-cols-2 overflow-hidden rounded-2xl border border-border bg-surface/80 lg:grid-cols-4">
-      {items.map((s, i) => (
-        <div
-          key={s.label}
-          className={`px-5 py-5 sm:px-6 ${i % 2 === 1 ? 'border-l border-border' : ''} ${i >= 2 ? 'border-t border-border lg:border-t-0' : ''} ${i === 2 ? 'lg:border-l' : ''}`}
-        >
-          <p className={`text-3xl font-bold tabular-nums sm:text-4xl ${s.tone}`}>{s.value}</p>
-          <p className="mt-0.5 text-sm text-muted">{s.label}</p>
-        </div>
-      ))}
-    </section>
-  )
-}
-
-function Features({ lang }) {
-  return (
-    <section>
-      <SectionTitle eyebrow="Features" title={t('featuresTitle', lang)} />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {FEATURES.map(({ to, icon: Icon, title, desc }) => (
-          <Link
-            key={title.en}
-            to={to}
-            className="group card relative flex flex-col transition hover:-translate-y-0.5 hover:border-accent/40"
-          >
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent/10 text-accent ring-1 ring-accent/25">
-              <Icon className="h-5 w-5" />
-            </span>
-            <h3 className="mt-4 text-lg font-bold text-fg">{L(title, lang)}</h3>
-            <p className="mt-1 flex-1 text-[15px] leading-relaxed text-muted">{L(desc, lang)}</p>
-            <ArrowRight className="mt-4 h-4 w-4 text-faint transition group-hover:translate-x-1 group-hover:text-accent" />
-          </Link>
+    <div>
+      <h2 className="type-display text-[1.9rem] leading-tight text-fg">{title}</h2>
+      <ul className="mt-5 divide-y divide-border border-y border-border">
+        {items.map(({ to, icon: Icon, title: tt, desc }) => (
+          <li key={tt.en}>
+            <Link to={to} className="group flex gap-4 py-5 pr-2">
+              <Icon className={`mt-1 h-5 w-5 shrink-0 ${tone}`} />
+              <span>
+                <span className="block text-lg font-semibold text-fg group-hover:underline group-hover:decoration-accent group-hover:underline-offset-4">
+                  {L(tt, lang)}
+                </span>
+                <span className="mt-0.5 block max-w-[52ch] leading-relaxed text-muted">{L(desc, lang)}</span>
+              </span>
+            </Link>
+          </li>
         ))}
-      </div>
-    </section>
+      </ul>
+    </div>
   )
 }
 
 function Trending({ lang }) {
-  const items = trendingAlerts(useReports())
+  const items = trendingAlerts(useReports(), 3)
+  const max = Math.max(1, ...items.map((i) => i.count))
   return (
     <section>
-      <SectionTitle
-        eyebrow="Live"
-        title={t('trendingTitle', lang)}
-        action={
-          <Link to="/alerts" className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-accent-strong">
-            {t('viewAll', lang)} <ArrowRight className="h-4 w-4" />
-          </Link>
-        }
-      />
-      <div className="grid gap-4 md:grid-cols-3">
-        {items.map((a, i) => (
-          <Link key={a.value} to="/alerts" className="card group flex flex-col transition hover:border-danger/40">
-            <div className="flex items-center justify-between">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-danger/10 text-danger ring-1 ring-danger/25">
-                {a.kind === 'phone' ? <Phone className="h-5 w-5" /> : <AtSign className="h-5 w-5" />}
-              </span>
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-faint">
-                <TrendingUp className="h-3.5 w-3.5" /> #{i + 1}
-              </span>
-            </div>
-            <p className="mt-4 font-mono text-[15px] font-semibold break-all text-fg">{a.value}</p>
-            <p className="mt-0.5 text-sm text-muted">{SCAM_NAMES[a.scamType] || 'Reported scam'}</p>
-            <div className="mt-4 flex items-center justify-between border-t border-border pt-3">
-              <RiskBadge risk={a.count >= 4 ? 'high' : 'medium'}>
-                {a.count} {t('reports', lang)}
-              </RiskBadge>
-              <span className="text-xs font-medium text-faint">{a.kind === 'phone' ? 'Phone' : 'UPI ID'}</span>
-            </div>
-          </Link>
-        ))}
-        {items.length === 0 && <p className="text-muted">No reports yet.</p>}
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 className="type-display text-[1.9rem] leading-tight text-fg">{t('trendingLead', lang)}</h2>
+        <Link to="/alerts" className="font-semibold text-accent underline-offset-4 hover:underline">{t('seeAlerts', lang)}</Link>
       </div>
+      <ol className="mt-6 space-y-3">
+        {items.map((a) => (
+          <li key={a.value}>
+            <Link
+              to="/alerts"
+              className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-2 rounded-xl border border-border bg-surface/70 px-5 py-4 transition-colors hover:border-danger/50 sm:grid-cols-[minmax(0,15rem)_1fr_auto]"
+            >
+              <span className="min-w-0">
+                <span className="block text-lg font-semibold tracking-wide [overflow-wrap:anywhere] text-fg">{a.value}</span>
+                <span className="block text-sm text-faint">
+                  {a.kind === 'phone' ? 'Phone number' : 'UPI ID'} linked to {SCAM_PHRASES[a.scamType] || 'scams'}
+                </span>
+              </span>
+              <span className="col-span-2 row-start-2 h-2 overflow-hidden rounded-full bg-border sm:col-span-1 sm:row-start-auto" aria-hidden="true">
+                <span className="block h-full rounded-full bg-danger/80" style={{ width: `${(a.count / max) * 100}%` }} />
+              </span>
+              <span className="text-right text-sm text-muted">
+                <strong className="type-display text-2xl text-danger">{a.count}</strong> {t('reports', lang)}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ol>
     </section>
   )
 }
@@ -281,19 +272,23 @@ function Trending({ lang }) {
 function HowItWorks({ lang }) {
   return (
     <section>
-      <SectionTitle eyebrow="3 steps" title={t('howTitle', lang)} />
-      <ol className="grid gap-4 md:grid-cols-3">
+      <h2 className="type-display text-[1.9rem] leading-tight text-fg">{t('howTitle', lang)}</h2>
+      <ol className="relative mt-8 grid gap-8 md:grid-cols-3 md:gap-10">
         {STEPS.map(({ icon: Icon, title, desc }, i) => (
-          <li key={title.en} className="card relative overflow-hidden">
-            <span className="pointer-events-none absolute -top-4 right-3 text-[5.5rem] leading-none font-bold text-white/[0.04]" aria-hidden="true">
-              {i + 1}
+          <li key={title.en} className="relative flex gap-4 md:block">
+            {i < STEPS.length - 1 && (
+              <span className="absolute top-5 left-12 -right-10 hidden h-px bg-border-strong md:block" aria-hidden="true" />
+            )}
+            <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-accent/50 bg-bg text-accent">
+              <Icon className="h-[18px] w-[18px]" />
+              <span className="sr-only">Step {i + 1}</span>
             </span>
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-sm font-bold text-bg">{i + 1}</span>
-              <Icon className="h-5 w-5 text-accent" />
+            <div className="md:mt-5">
+              <h3 className="text-xl font-semibold text-fg">
+                <span className="text-faint tabular-nums">{i + 1}.</span> {L(title, lang)}
+              </h3>
+              <p className="mt-1 max-w-[38ch] leading-relaxed text-muted">{L(desc, lang)}</p>
             </div>
-            <h3 className="mt-4 text-lg font-bold text-fg">{L(title, lang)}</h3>
-            <p className="mt-1 text-[15px] leading-relaxed text-muted">{L(desc, lang)}</p>
           </li>
         ))}
       </ol>
@@ -304,10 +299,15 @@ function HowItWorks({ lang }) {
 export default function Home() {
   const [lang] = useLang()
   return (
-    <div className="space-y-16 sm:space-y-20">
-      <Hero lang={lang} />
-      <StatsStrip lang={lang} />
-      <Features lang={lang} />
+    <div className="space-y-20 sm:space-y-28">
+      <div className="space-y-14">
+        <Hero lang={lang} />
+        <Ledger lang={lang} />
+      </div>
+      <section className="grid gap-14 md:grid-cols-2 md:gap-12">
+        <ActionList title={t('beforeTitle', lang)} items={BEFORE} lang={lang} tone="text-accent" />
+        <ActionList title={t('afterTitle', lang)} items={AFTER} lang={lang} tone="text-danger" />
+      </section>
       <Trending lang={lang} />
       <HowItWorks lang={lang} />
     </div>

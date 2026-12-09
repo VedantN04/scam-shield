@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..100,500..800&family=Anek+Latin:wdth,wght@75..100,500..800&display=swap");
 @import "tailwindcss";
 
 /*
@@ -14,6 +15,8 @@
 @theme {
   /* Mukta covers Latin + Devanagari, so English / हिंदी / मराठी share one font. */
   --font-sans: "Mukta", ui-sans-serif, system-ui, sans-serif;
+  /* Display: Anek (Ek Type) — condensed, Latin + Devanagari */
+  --font-display: "Anek Latin", "Anek Devanagari", "Mukta", sans-serif;
 
   /* Core palette */
   --color-bg: #0b1220;
@@ -26,6 +29,8 @@
   --color-faint: #64748b;
   --color-accent: #22d3ee;
   --color-accent-strong: #67e8f9;
+  --color-scan-blue: #3b82f6;
+  --color-scan-violet: #8b5cf6;
   --color-danger: #ef4444;
   --color-warning: #f59e0b;
   --color-safe: #22c55e;
@@ -80,6 +85,10 @@
   h1, h2, h3 {
     @apply tracking-tight;
   }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
   ::selection {
     background: rgb(34 211 238 / 0.3);
   }
@@ -95,8 +104,33 @@
 
 @utility glow-hero {
   background:
-    radial-gradient(60% 55% at 70% 35%, rgb(34 211 238 / 0.16), transparent 70%),
-    radial-gradient(45% 50% at 15% 20%, rgb(59 130 246 / 0.14), transparent 70%);
+    radial-gradient(40% 50% at 78% 40%, rgb(139 92 246 / 0.13), transparent 70%),
+    radial-gradient(38% 45% at 64% 62%, rgb(34 211 238 / 0.11), transparent 70%);
+}
+
+/* Condensed display type */
+@utility type-display {
+  font-family: var(--font-display);
+  font-stretch: 78%;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+
+/* The cyber gradient: used sparingly (scan beam, input hairline) */
+@utility bg-scan {
+  background-image: linear-gradient(90deg, var(--color-accent), var(--color-scan-blue), var(--color-scan-violet));
+}
+
+@keyframes scan-sweep {
+  from { transform: translateY(-110%); opacity: 0; }
+  15% { opacity: 1; }
+  to { transform: translateY(260%); opacity: 0; }
+}
+@utility animate-scan {
+  animation: scan-sweep 1.1s cubic-bezier(0.4, 0, 0.2, 1) 1 both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-scan { animation: none; opacity: 0; }
 }
 
 /*

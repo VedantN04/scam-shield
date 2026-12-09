@@ -17,7 +17,7 @@ function Footer({ lang }) {
           </span>
           <div>
             <p className="font-bold text-fg">{t('appName', lang)}</p>
-            <p className="text-sm text-faint">© {YEAR} · Built for a safer digital India</p>
+            <p className="text-sm text-faint">© {YEAR}, built for a safer digital India</p>
           </div>
         </div>
         <div className="flex flex-wrap gap-3">
