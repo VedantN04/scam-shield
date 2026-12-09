@@ -147,16 +147,8 @@ export function syncReportsToBoard() {
 
 // ---------- Demo ----------
 
-/**
- * Guided demo samples (from Anaisha's TrustLens Phase 2 page):
- * - falseAlarm: a genuine utility reminder the rules flag (medium) -> reviewer should CLEAR it
- * - scam: the "@" fake SBI login link (high) -> reviewer should NEUTRALISE it
- */
-export const DEMO_SAMPLES = {
-  falseAlarm: 'Reminder: your electricity bill is due tomorrow. Pay immediately on the official app to avoid disconnection. Do not share your OTP with anyone.',
-  scam: 'http://www.sbi.co.in@sbl-netbanking.top/login',
-}
-export const DEMO_SAMPLE = DEMO_SAMPLES.falseAlarm
+/** A clearly flagged sample for the guided demo (the "@" fake SBI login link). */
+export const DEMO_SAMPLE = 'http://www.sbi.co.in@sbl-netbanking.top/login'
 
-/** Step 1 of the demo: scan a sample into ULTRON. Returns the new item. */
-export const startDemo = (kind = 'falseAlarm') => runAutomatedScan(DEMO_SAMPLES[kind] ?? DEMO_SAMPLE, { source: 'sample' })
+/** Step 1 of the demo: scan the sample into ULTRON. Returns the new item. */
+export const startDemo = () => runAutomatedScan(DEMO_SAMPLE, { source: 'sample' })

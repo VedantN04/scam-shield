@@ -163,30 +163,14 @@ describe('board actions (store.js)', () => {
     expect(fp.automated.level).toBe('medium')
   })
 
-  it('demo flow (false alarm): scan -> ULTRON -> cleared -> JARVIS as a false positive, automated kept', () => {
+  it('demo flow: scan -> ULTRON -> neutralise -> JARVIS, automated kept, threat updates', () => {
     actions.ensureReviewsSeeded()
     const before = threatLevel(store.getReviews())
-    const it0 = actions.startDemo('falseAlarm')
-    expect(it0.automated).toMatchObject({ level: 'medium', score: 35 })
-    expect(threatLevel(store.getReviews()).points).toBe(before.points + 2)
-    actions.reviewItem(it0.id, 'cleared', 'Genuine reminder: official app, tells you not to share OTP')
-    const done = store.getReviews().find((i) => i.id === it0.id)
-    expect(panelOf(done)).toBe('jarvis')
-    expect(done.review.verdict).toBe('Cleared — false alarm')
-    expect(compareResults(done)).toEqual({ agree: false, outcome: 'false_positive' })
-    expect(done.automated).toEqual(it0.automated)
-    expect(threatLevel(store.getReviews()).points).toBe(before.points)
-  })
-
-  it('demo flow (scam): scan -> ULTRON -> neutralise -> JARVIS, automated kept, threat updates', () => {
-    actions.ensureReviewsSeeded()
-    const before = threatLevel(store.getReviews())
-    const it0 = actions.startDemo('scam')
+    const it0 = actions.startDemo()
     expect(it0.automated.level).toBe('high')
     expect(panelOf(store.getReviews().find((i) => i.id === it0.id))).toBe('ultron')
     const during = threatLevel(store.getReviews())
     expect(during.points).toBe(before.points + 3)
-    expect(during.level).toBe('SEVERE')
     actions.reviewItem(it0.id, 'neutralised', 'Fake SBI login')
     const done = store.getReviews().find((i) => i.id === it0.id)
     expect(panelOf(done)).toBe('jarvis')

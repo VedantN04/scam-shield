@@ -230,9 +230,9 @@ function ScoreBreakdown({ result, lang }) {
 }
 
 /**
- * @param {{ result: object, lang: string, isBlocked: boolean, onBlock: () => void, onReport: () => void, onSendReview?: () => void }} props
+ * @param {{ result: object, lang: string, isBlocked: boolean, onBlock: () => void, onReport: () => void }} props
  */
-export default function Result({ result, lang, isBlocked, onBlock, onReport, onSendReview }) {
+export default function Result({ result, lang, isBlocked, onBlock, onReport }) {
   const [active, setActive] = useState(null)
   const flagsById = Object.fromEntries(result.flags.map((f) => [f.id, f]))
   const { risk } = result
@@ -324,15 +324,6 @@ export default function Result({ result, lang, isBlocked, onBlock, onReport, onS
                 className="rounded-full bg-white px-4 py-2.5 font-semibold text-navy-900 ring-1 ring-navy-200 transition hover:bg-navy-50"
               >
                 {s('reportThis', lang)}
-              </button>
-            )}
-            {onSendReview && (
-              <button
-                type="button"
-                onClick={onSendReview}
-                className="rounded-full bg-white px-4 py-2.5 font-semibold text-navy-900 ring-1 ring-navy-200 transition hover:bg-navy-50"
-              >
-                {s('sendReview', lang)}
               </button>
             )}
             {risk === 'high' && (

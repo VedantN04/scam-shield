@@ -10,7 +10,6 @@ import { CHECK_TABS, TAB_TYPE } from './links.js'
 import { readQrFromFile } from './qrImage.js'
 import { SAMPLES } from './samples.js'
 import { s } from './strings.js'
-import { runAutomatedScan } from '../../lib/reviewActions.js'
 
 const TAB_ICON = { message: MessageSquareText, qr: QrCode, phone: Phone }
 const digits10 = (n) => String(n ?? '').replace(/\D/g, '').slice(-10)
@@ -298,7 +297,6 @@ export default function Check() {
             isBlocked={isBlocked}
             onBlock={() => navigate('/alerts#block-number', { state: toPrefill(result) })}
             onReport={() => navigate('/report', { state: toPrefill(result) })}
-            onSendReview={() => navigate(`/defence?item=${runAutomatedScan(result.input, { source: 'check' }).id}`)}
           />
         </div>
       )}
