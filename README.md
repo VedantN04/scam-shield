@@ -4,7 +4,7 @@
 
 Everything runs in the browser. **No AI model, no external APIs, no server** — every verdict is a sum of named rules you can inspect.
 
-> Try the in-app tour at **`/how-it-works`**, or jump straight in: `/check?tab=message`, `/check?tab=qr`, `/check?tab=phone`.
+> The app is **TrustLens** (front end by Anaisha) running on the Scam Shield engine. Jump in: `/#check`, `/#report`, `/#track`, `/#defence` (J.A.R.V.I.S. vs U.L.T.R.O.N.), `/#assistant`. The earlier React front end is still available at `/react.html`.
 
 ---
 
@@ -12,14 +12,14 @@ Everything runs in the browser. **No AI model, no external APIs, no server** —
 
 | # | Feature | What it does | Try it |
 |---|---|---|---|
-| 1 | **Message & link checker** | Flags urgency, threats, OTP / PIN requests, fake job offers and dangerous links, highlights the exact words, and explains each flag. | `/check?tab=message` |
+| 1 | **Message & link checker** | Flags urgency, threats, OTP / PIN requests, fake job offers and dangerous links, highlights the exact words, and explains each flag (with Scam DNA, Link X-ray and a red/green screen verdict). | `/#check` |
 | 2 | **Multilingual detection** | Catches the same tricks in English, Hinglish, Hindi and Marathi; every explanation is shown in English, Hindi or Marathi. | `/check` → “हिंदी” example |
-| 3 | **QR & UPI safety** | Decodes a QR photo on your device and shows who you would really pay: name vs UPI ID mismatch, pre-filled amount, “refund” bait. | `/check?tab=qr` |
-| 4 | **Scam number check & block** | Checks a number against community reports and scam-prone country codes, then blocks it and shows how to warn others. | `/check?tab=phone` |
-| 5 | **Report & track** | File a report straight from a check (fields pre-filled), get a tracking ID, follow reviewer status; reviewers triage in Admin. | `/report`, `/my-reports`, `/admin` |
-| 6 | **Learn & quiz** | Five short lessons with quizzes on the scams Indians see most; progress is saved. | `/learn` |
+| 3 | **QR & UPI safety** | Checks UPI IDs and `upi://pay` links: name vs UPI ID mismatch, IDs posing as support desks, pre-filled amount, “refund” bait. (QR photo upload: `/react.html`.) | `/#check` → UPI ID |
+| 4 | **Scam number check** | Paste a phone number into Check: community report count, scam-prone country codes, 140-series and invalid numbers. | `/#check` |
+| 5 | **Report & track** | File a report straight from a check (pre-filled), get a reference ID, track it; reviewers triage on the dashboard (demo PIN 2026) and on the J.A.R.V.I.S. vs U.L.T.R.O.N. board. | `/#report`, `/#track`, `/#dashboard`, `/#defence` |
+| 6 | **Learn & quiz** | Short lessons, a quiz, a scam radar and a rule-based assistant. | `/#learn`, `/#quiz`, `/#radar`, `/#assistant` |
 
-Every check result also has an expandable **“How we calculated this”** table: each rule that fired, its points, and the total (= the score).
+Every check result shows each rule that fired with its points; untick a rule to see the score recompute (the score is the capped sum of rule weights).
 
 ---
 
@@ -59,8 +59,9 @@ Every check result also has an expandable **“How we calculated this”** table
 
 ## Tech stack
 
-- **React 19** + **React Router 7**, built with **Vite 8**
-- **Tailwind CSS 4**, **lucide-react** icons, Mukta / Anek fonts (Latin + Devanagari)
+- **Front end:** TrustLens, vanilla HTML/CSS/JS (`index.html` + `public/trustlens/app.js`), Manrope font
+- **Backend (in the browser):** the Scam Shield engine and data layer (`src/checker`, `src/lib`, `src/store.js`), wired in by `src/trustlens/main.js` + `bridge.js`
+- **Build:** Vite 8; the earlier React 19 + Tailwind 4 front end is kept at `react.html`
 - **jsQR** for on-device QR decoding
 - **Vitest** (90+ engine tests) and **oxlint**
 - Deployed on **Vercel** as a static SPA (`vercel.json` rewrites all routes to `index.html`)
@@ -87,7 +88,7 @@ npm run preview    # serve the production build
 npm run lint       # oxlint
 ```
 
-Demo tips: use the example buttons on `/check`, the sample QR codes in `public/sample-qr/`, and switch to **Reviewer** in the navbar to open `/admin`. To reset all demo data, run `localStorage.clear()` in the browser console and reload.
+Demo tips: use the example chips on `#check`; the reviewer dashboard and the review board use demo PIN **2026**; press **Reset demo data** in the footer to start clean.
 
 ---
 
@@ -120,8 +121,9 @@ Demo tips: use the example buttons on `/check`, the sample QR codes in `public/s
 | `src/data/` | Phrases, brands, rule text (en/hi/mr), seed reports, learning modules |
 | `src/lib/reports.js` | Shared scam types (`SCAM_TYPES`, `getScamName`, `getScamLabel`), statuses, priority, field accessors |
 | `src/store.js`, `src/hooks/useStore.js` | localStorage state and the React hooks that subscribe to it |
-| `src/pages/<Page>/` | One folder per route: Home, Check (`?tab=message\|qr\|phone&q=`), Report, MyReports, Admin, Alerts, Learn, HowItWorks |
-| `src/layout/` | Navbar, footer, shared UI, i18n strings |
+| `index.html`, `public/trustlens/app.js` | TrustLens front end (Anaisha). Talks to the backend only through `window.TLB` |
+| `src/trustlens/main.js`, `bridge.js` | Sets up `window.TLB`: engine → TrustLens flag shape, store reports ⇄ TrustLens reports, review board |
+| `react.html`, `src/pages/`, `src/layout/` | Earlier React front end (Check tabs with QR upload, Report, Admin, Alerts, Learn, How it works, Defence) |
 | `public/sample-qr/` | Demo QR codes (synthetic payloads, listed in `manifest.json`) |
 
 `npm run gen-modules` regenerates `src/data/modules.js` from Akshita's lesson content script.
