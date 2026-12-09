@@ -4,7 +4,6 @@ import { analyzeSync, detectType } from '../../checker/index.js'
 import { useBlocked, useLang, useReports } from '../../hooks/useStore.js'
 import { t } from '../../layout/i18n.js'
 import { Card, PageHeader } from '../../layout/ui.jsx'
-import { blockNumber } from '../../store.js'
 import Result from './Result.jsx'
 import { readQrFromFile } from './qrImage.js'
 import { SAMPLES } from './samples.js'
@@ -24,7 +23,10 @@ function QrIcon() {
   )
 }
 
-/** Shared Report fields for the Report page (passed as router state: location.state.prefill). */
+// Engine scam types use underscores (job_task); the app's shared ids (src/lib/reports.js) use hyphens (job-task).
+const toSharedType = (type) => (type ? String(type).replace(/_/g, '-') : '')
+
+/** Router state for /report and /alerts: the shared Report fields, flat (both pages read location.state.<field>). */
 function toPrefill(result) {
   const p = result.parsed || {}
   return {
@@ -32,7 +34,7 @@ function toPrefill(result) {
     url: result.type === 'url' ? result.input.trim() : p.links?.[0]?.url || '',
     upiId: result.type === 'upi' ? p.pa : '',
     phone: result.type === 'phone' ? p.normalized : '',
-    scamType: result.scamType || '',
+    scamType: toSharedType(result.scamType),
   }
 }
 
@@ -222,8 +224,8 @@ export default function Check() {
             result={result}
             lang={lang}
             isBlocked={isBlocked}
-            onBlock={() => blockNumber(result.parsed.normalized, { source: 'check' })}
-            onReport={() => navigate('/report', { state: { prefill: toPrefill(result) } })}
+            onBlock={() => navigate('/alerts#block-number', { state: toPrefill(result) })}
+            onReport={() => navigate('/report', { state: toPrefill(result) })}
           />
         </div>
       )}

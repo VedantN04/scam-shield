@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
   AlertTriangle, Ban, ExternalLink, Link as LinkIcon, MessageSquare, Phone, PhoneCall, Search, ShieldCheck,
@@ -62,6 +62,11 @@ export default function Alerts() {
   const [scamType, setScamType] = useState(SCAM_TYPES.some((s) => s.id === incomingType) ? incomingType : '')
   const [feedback, setFeedback] = useState('')
   const [search, setSearch] = useState('')
+
+  // Arriving from Check's "Block this number" (/alerts#block-number): scroll the block form into view.
+  useEffect(() => {
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [location.hash])
 
   const blockedKeys = useMemo(() => new Set(blocked.map((b) => phoneKey(b.number))), [blocked])
   const isBlocked = (p) => Boolean(phoneKey(p)) && blockedKeys.has(phoneKey(p))
