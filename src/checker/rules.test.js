@@ -205,3 +205,28 @@ describe('url rules', () => {
     expect(parseUrl('javascript:alert(1)')).toBeNull();
   });
 });
+
+describe('TrustLens examples (engine additions)', () => {
+  it('fuzzy phrase matches stay inside one sentence (fine-grained highlights)', () => {
+    const msg = 'Dear customer, your SBI account will be blocked today. Update KYC immediately: http://sbi-kyc-update.top/login and share the OTP to confirm.';
+    const r = check(msg);
+    expect(r.highlights.length).toBeGreaterThanOrEqual(5);
+    for (const h of r.highlights) expect(/[.!?]\s/.test(h.text)).toBe(false);
+    expectValidPositions(r);
+  });
+  it('job bait without a ₹ sign + guaranteed returns', () => {
+    const r = check('Work from home task-based job! Earn 5000 per day. Guaranteed returns on crypto too.', { reports: [] });
+    expect(ids(r)).toEqual(expect.arrayContaining(['task_bait', 'reward']));
+    expect(r.risk).not.toBe('low');
+  });
+  it('global brand look-alike (paypa1.com) but not apply-now.com or the real paypal.com', () => {
+    expect(ids(check('paypa1.com/login', { type: 'url' }))).toContain('lookalike_domain');
+    expect(ids(check('https://apply-now.com/jobs', { type: 'url' }))).toEqual([]);
+    expect(ids(check('https://www.paypal.com/in', { type: 'url' }))).toEqual([]);
+  });
+  it('UPI ID posing as a support desk on a personal handle', () => {
+    expect(ids(check('refund.support@ybl', { reports: [] }))).toEqual(['upi_name_mismatch']);
+    expect(ids(check('ramesh.kumar@okaxis', { reports: [] }))).toEqual([]);
+    expect(ids(check('support@hdfcbank', { reports: [] }))).toEqual([]); // merchant handle, not a personal app
+  });
+});

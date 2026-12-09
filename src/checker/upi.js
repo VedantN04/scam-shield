@@ -55,6 +55,9 @@ export function parseUpi(raw) {
   return out;
 }
 
+// UPI IDs that impersonate a desk: refund.support@ybl, kyc.helpdesk@okaxis…
+const SUPPORT_ID_RE = /(refund|support|helpdesk|help\.?desk|customer\.?care|care|reward|cashback|lottery|kyc|official|claim)/i
+
 const PERSONAL_HANDLES = new Set([
   'ybl', 'ibl', 'axl', 'apl', 'okaxis', 'okhdfcbank', 'okicici', 'oksbi', 'paytm', 'ptyes', 'ptaxis', 'pthdfc', 'ptsbi',
   'upi', 'freecharge', 'jupiteraxis', 'slc', 'fam', 'naviaxis', 'yapl', 'abfspay', 'waaxis', 'wahdfcbank', 'wasbi', 'waicici',
@@ -89,6 +92,15 @@ export function checkUpi(raw, { lang = 'en', reports = DEFAULT_REPORTS } = {}) {
       mismatch = `Name says "${p.pn}" but ${p.pa} looks like a personal UPI ID, not an organisation.`;
     }
     if (mismatch) flags.push(makeFlag('upi_name_mismatch', { lang, matches: [...span('pn'), ...span('pa')], detail: mismatch }));
+  } else if (PERSONAL_HANDLES.has(handle) && SUPPORT_ID_RE.test(local)) {
+    // No payee name, but the ID itself pretends to be a desk ("refund.support@ybl"): anyone can register that.
+    flags.push(
+      makeFlag('upi_name_mismatch', {
+        lang,
+        matches: span('pa'),
+        detail: `"${local}" sounds like a support / refund desk, but @${handle} is a personal app handle anyone can register.`,
+      }),
+    );
   }
 
   // Seen in reports

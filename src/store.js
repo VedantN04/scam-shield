@@ -69,6 +69,9 @@ export function addReport(report) {
   write(KEYS.reports, [full, ...getReports()])
   return full
 }
+/** Replace the whole report list (used by the TrustLens bridge, which edits reports in place). */
+export const setReports = (list) => write(KEYS.reports, list)
+
 export function updateReport(id, changes) {
   let updated = null
   const next = getReports().map((r) => {
