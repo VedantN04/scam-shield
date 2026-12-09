@@ -2,6 +2,7 @@ import phrases from '../data/phrases.js';
 import { makeFlag } from './flags.js';
 import { ADVANCE_FEE, PIN_TO_RECEIVE, TACTIC_KEYWORDS, TASK_BAIT, TASK_SUPPORT, TYPE_KEYWORDS } from './keywords.js';
 import { EXTRA_RULES } from './extraRules.js';
+import { analyseContext } from './context.js';
 import { checkUrl } from './url.js';
 import { findAll, keywordRegex, mergeSpans, tokenize, wordsMatch } from './util.js';
 
@@ -185,10 +186,19 @@ export function checkText(text, { lang = 'en' } = {}) {
   for (const [t, v] of Object.entries(extraBoost)) scores[t] = (scores[t] || 0) + v; // so do the rules above
   const [topType, topScore] = Object.entries(scores).sort((x, y) => y[1] - x[1])[0];
   const type = topScore > 0 ? topType : null;
+  // Statement analysis: what each sentence is doing (asking, warning, asking a question, stating).
+  const ctx = analyseContext(masked, flags);
+  if (ctx.pressured) {
+    const ask = text.slice(ctx.pressured.start, ctx.pressured.end);
+    flags.push(makeFlag('pressured_request', { lang, detail: `It asks you to act under pressure: “${ask.length > 90 ? ask.slice(0, 87) + '…' : ask}”` }));
+  }
+
   return {
     flags,
     scamType: flags.length ? type : null,
     parsed: {
+      // how each sentence was read (shown in the UI so the score is explainable)
+      sentences: ctx.sentences.map((x) => ({ text: text.slice(x.start, x.end), kind: x.kind })),
       links: urlResults.filter(Boolean).map((p) => ({ url: p.raw, hostname: p.hostname, closestBrand: p.closestBrand || null })),
       phraseHits: phraseHits.map(({ locale, scamType, tactic, text: phrase, score }) => ({ locale, scamType, tactic, phrase, score: +score.toFixed(2) })),
       typeScores: scores,

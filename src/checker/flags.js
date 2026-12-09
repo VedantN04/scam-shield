@@ -28,6 +28,7 @@ export const WEIGHTS = {
   upi_prefilled_amount: 15,
   upi_note_bait: 20,
   similar_report: 25,
+  pressured_request: 15, // a risky ask (share / click / install…) made under pressure; see context.js
   // phone
   phone_reported: 25, // + 5 per extra report, see phone.js
   phone_blocked: 40,
@@ -72,6 +73,11 @@ const EXTRA_TEXT = {
     hi: { label: 'आसान कमाई वाला टास्क ऑफ़र', explanation: 'पोस्ट लाइक करने, प्रोडक्ट रेट करने या Telegram टास्क के बदले रोज़ कमाई का वादा नकली नौकरी स्कैम का चारा है।' },
     mr: { label: 'सोप्या कमाईची टास्क ऑफर', explanation: 'पोस्ट लाईक करणे, प्रॉडक्ट रेट करणे किंवा Telegram टास्कसाठी रोज कमाईचे आमिष हे बनावट नोकरी फसवणुकीचे जाळे आहे.' },
   },
+  pressured_request: {
+    en: { label: 'Risky ask under pressure', explanation: 'It asks you to act (share, click, install, scan, transfer…) while pushing a deadline, threat or reward. That combination is the core of most scams.' },
+    hi: { label: 'दबाव में जोखिम भरी माँग', explanation: 'यह आपसे कुछ करने (साझा करना, क्लिक, इंस्टॉल, स्कैन, ट्रांसफर…) को कहता है और साथ में समय सीमा, धमकी या इनाम का दबाव डालता है। ज़्यादातर स्कैम इसी मेल पर चलते हैं।' },
+    mr: { label: 'दबावाखाली धोकादायक मागणी', explanation: 'हे तुम्हाला काहीतरी करायला (शेअर, क्लिक, इंस्टॉल, स्कॅन, ट्रान्सफर…) सांगते आणि सोबत मुदत, धमकी किंवा बक्षिसाचा दबाव टाकते. बहुतेक फसवणुकी याच जोडीवर चालतात.' },
+  },
   similar_report: {
     en: { label: 'Matches a reported scam', explanation: 'This closely matches a scam other users have reported (demo data; unverified).' },
     hi: { label: 'रिपोर्ट किए गए स्कैम से मेल', explanation: 'यह अन्य उपयोगकर्ताओं द्वारा रिपोर्ट किए गए स्कैम से काफी मिलता है (डेमो डेटा; अपुष्ट)।' },
@@ -106,3 +112,19 @@ export function makeFlag(id, { lang = 'en', matches = [], detail, weight } = {})
 }
 
 export const riskOf = (score) => (score > 60 ? 'high' : score >= 30 ? 'medium' : 'low');
+
+/** Decisive signs: any one of these (at full weight, i.e. not inside a safety warning / question) is severe. */
+export const CRITICAL_RULES = new Set([
+  'otp_request', 'pin_to_receive', 'pressured_request', 'money_lost', 'sextortion', 'upi_reported', 'phone_reported', 'phone_blocked',
+]);
+
+/**
+ * Overall level of a statement (used by every UI):
+ *   'high'   (red, severe)    score > 60, or a decisive sign at full weight
+ *   'medium' (yellow)         score 30–60
+ *   'low'    (green, no risk) score < 30
+ */
+export function levelOf(score, flags = []) {
+  if (score > 60 || flags.some((f) => CRITICAL_RULES.has(f.id) && !f.baseWeight)) return 'high';
+  return riskOf(score);
+}

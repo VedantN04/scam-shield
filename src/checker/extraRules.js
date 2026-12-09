@@ -71,7 +71,7 @@ export const EXTRA_RULES = [
     weight: 35,
     type: null,
     keywords: [
-      'money deducted', 're:(?:money|amount|rs\\.?|₹)\\s*[\\d,]*\\s*(?:was\\s+|got\\s+|has\\s+been\\s+)?(?:deducted|debited|withdrawn)\\s+(?:from\\s+my|without)',
+      'money deducted', 're:(?:my\\s+)?money\\s+(?:got|was|has\\s+been)\\s+(?:deducted|debited|withdrawn|stolen|taken)', 're:\\bi\\s+(?:have\\s+|just\\s+|already\\s+)?(?:shared|gave|told|sent)\\s+(?:my\\s+|the\\s+)?(?:otp|upi\\s+pin|pin|cvv|password)', 'maine otp de diya', 'maine otp bata diya', 'मैंने ओटीपी दे दिया', 'मैंने ओटीपी बता दिया', 'मी OTP सांगितला', 're:(?:money|amount|rs\\.?|₹)\\s*[\\d,]*\\s*(?:was\\s+|got\\s+|has\\s+been\\s+)?(?:deducted|debited|withdrawn)\\s+(?:from\\s+my|without)',
       're:(?:i|we)\\s+(?:lost|have\\s+lost)\\s+(?:my\\s+)?(?:money|savings|rs|₹)', 'lost money', 're:(?:i|we)\\s+(?:got|have\\s+been|was|were)\\s+(?:scammed|cheated|defrauded)',
       "i've been scammed", 'i have been scammed', 're:account\\s+(?:is\\s+)?(?:empty|emptied|drained)', 'money gone', 'unauthorised transaction', 'unauthorized transaction',
       'paise kat gaye', 'paise kat gye', 'paise kaat liye', 'account se paise gaye', 'account se paise nikal gaye', 'account khali', 'fraud ho gaya', 'dhokha ho gaya', 'thagi ho gayi',

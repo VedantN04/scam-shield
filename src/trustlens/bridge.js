@@ -7,6 +7,7 @@
 //   report { id, category, description, content, riskScore, status, priority, state, createdAt (ms),
 //            notes: [{ at (ms), author, text }], auto?, review?, rq?, flags?, family?, disputed?, amountLost?, _id }
 import { analyzeSync, detectType } from '../checker/index.js'
+import { CRITICAL_RULES } from '../checker/flags.js'
 import { LOCAL_REPORTER, getPriority, messageOf, normScamId } from '../lib/reports.js'
 
 // ---------- engine ----------
@@ -55,6 +56,7 @@ export const TL_ID = {
   lottery_prize: 'lottery',
   delivery_fee: 'parcel',
   id_update: 'kyc',
+  pressured_request: 'pressure', // src/checker/context.js
 }
 
 /** "Tip" line on each TrustLens flag card. */
@@ -97,6 +99,7 @@ export const TIPS = {
   lottery_prize: 'If you did not enter a contest, you did not win. Never pay a fee to claim a prize.',
   delivery_fee: 'Check the courier’s official app or website instead of paying from a link.',
   id_update: 'Update Aadhaar / PAN only on the official UIDAI or Income Tax portals, never via a message link.',
+  pressured_request: 'Pressure is the trick. Stop, do nothing for now, and verify through the official app or number.',
 }
 
 const MODE_TYPE = { link: 'url', upi: 'upi' }
@@ -151,6 +154,9 @@ export function analyseTL(mode, text, { reports, blocked, lang } = {}) {
     t: f.label,
     why: f.explanation,
     sev: f.severity, // 'high' | 'medium' | 'low' -> red / yellow / green in the UI
+    crit: CRITICAL_RULES.has(f.id) && !f.baseWeight, // decisive sign -> the whole statement is severe
+    ctx: f.context || null, // how its sentence was read: request / warning / question / incident / statement
+    base: f.baseWeight || null, // full weight before the context discount (null = not discounted)
     // details and tips are English; for Hindi / Marathi input use a localized tip for the severity
     tip: outLang === 'en' ? f.detail || TIPS[f.id] || 'Verify through the official app or number before acting.' : SEV_TIPS[outLang][f.severity],
     ev: f.matches.length ? [...new Set(f.matches.map((m) => m.text))] : [f.detail || f.label],
@@ -168,7 +174,7 @@ export function analyseTL(mode, text, { reports, blocked, lang } = {}) {
     const sev = (h.flagIds || []).map((id) => sevOf[id]).sort((x, y) => SEV_RANK[y] - SEV_RANK[x])[0] || 'medium'
     return [h.start, h.end, sev]
   })
-  return { fs: fs.sort((a, b) => b.w - a.w), marks, lang: outLang, result }
+  return { fs: fs.sort((a, b) => b.w - a.w), marks, lang: outLang, level: result.risk, sentences: result.parsed?.sentences || [], result }
 }
 
 // ---------- reports ----------

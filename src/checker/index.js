@@ -1,6 +1,6 @@
 // Real checker entry point. Same signature/result shape as ./mock.js (see the typedefs there).
 import { detectType } from './detect.js';
-import { riskOf } from './flags.js';
+import { levelOf } from './flags.js';
 import { checkPhone } from './phone.js';
 import { DEFAULT_REPORTS, findSimilarReports, similarReportFlag } from './reports.js';
 import { checkText } from './text.js';
@@ -20,7 +20,7 @@ function finalize(type, input, { flags, scamType = null, parsed = null, similarR
     input,
   );
   // matched=false: no rule fired. The UI must show "couldn't match a known pattern", never "safe".
-  return { type, input, score, risk: riskOf(score), matched: flags.length > 0, scamType, flags, highlights, similarReports, parsed };
+  return { type, input, score, risk: levelOf(score, flags), matched: flags.length > 0, scamType, flags, highlights, similarReports, parsed };
 }
 
 function runText(value, lang, reports) {

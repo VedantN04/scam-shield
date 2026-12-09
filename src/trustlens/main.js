@@ -29,8 +29,8 @@ window.TLB = {
   /** TrustLens analyse(mode, text) -> { fs, marks } from our engine (with community reports + blocklist). */
   /** Result language follows the input: Devanagari -> Hindi / Marathi, otherwise English. */
   analyse: (mode, text) => {
-    const { fs, marks, lang } = analyseTL(mode, text, { reports: getReports(), blocked: getBlocked() })
-    return { fs, marks, lang }
+    const { fs, marks, lang, level, sentences } = analyseTL(mode, text, { reports: getReports(), blocked: getBlocked() })
+    return { fs, marks, lang, level, sentences }
   },
 
   /** Reports for TrustLens, read from store.js. */
