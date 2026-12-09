@@ -1,6 +1,6 @@
 import phrases from '../data/phrases.js';
 import { makeFlag } from './flags.js';
-import { TACTIC_KEYWORDS, PIN_TO_RECEIVE, TYPE_KEYWORDS } from './keywords.js';
+import { ADVANCE_FEE, PIN_TO_RECEIVE, TACTIC_KEYWORDS, TASK_BAIT, TASK_SUPPORT, TYPE_KEYWORDS } from './keywords.js';
 import { checkUrl } from './url.js';
 import { findAll, keywordRegex, mergeSpans, tokenize, wordsMatch } from './util.js';
 
@@ -33,6 +33,9 @@ const PHRASES = Object.entries(phrases).flatMap(([locale, types]) =>
 );
 
 const KW_RE = Object.fromEntries(Object.entries(TACTIC_KEYWORDS).map(([k, v]) => [k, keywordRegex(v)]));
+const ADVANCE_FEE_RE = keywordRegex(ADVANCE_FEE)
+const TASK_BAIT_RE = keywordRegex(TASK_BAIT)
+const TASK_SUPPORT_RE = keywordRegex(TASK_SUPPORT)
 const TYPE_RE = Object.fromEntries(Object.entries(TYPE_KEYWORDS).map(([k, v]) => [k, keywordRegex(v)]));
 
 /**
@@ -132,6 +135,18 @@ export function checkText(text, { lang = 'en' } = {}) {
     flags.push(makeFlag('pin_to_receive', { lang, matches: mergeSpans(pinSpans, text) }));
   }
 
+  // Job / task scams: pay-first "advance fee" and easy-money task bait.
+  const feeSpans = findAll(masked, ADVANCE_FEE_RE);
+  if (feeSpans.length) flags.push(makeFlag('advance_fee', { lang, matches: mergeSpans(feeSpans, text) }));
+  const baitSpans = findAll(masked, TASK_BAIT_RE);
+  if (baitSpans.length) {
+    baitSpans.push(...findAll(masked, TASK_SUPPORT_RE));
+    const merged = mergeSpans(baitSpans, text);
+    // +20 for the first signal, +10 for each further distinct one (part-time + ₹/day + rating + Telegram…), max 40.
+    const weight = Math.min(40, 20 + 10 * (merged.length - 1));
+    flags.push(makeFlag('task_bait', { lang, matches: merged, weight, detail: `${merged.length} easy-money signal${merged.length > 1 ? 's' : ''}: ${merged.map((m) => `“${m.text}”`).join(', ')}` }));
+  }
+
   const urlResults = [];
   if (links.length) {
     flags.push(makeFlag('link_in_message', { lang, matches: links.map((l) => ({ ...l })) }));
@@ -146,7 +161,10 @@ export function checkText(text, { lang = 'en' } = {}) {
     }
   }
 
-  const { type, scores } = scoreScamTypes(masked, phraseHits);
+  const { scores } = scoreScamTypes(masked, phraseHits);
+  scores.job_task += 3 * (feeSpans.length + baitSpans.length); // job rules are strong evidence for job_task
+  const [topType, topScore] = Object.entries(scores).sort((x, y) => y[1] - x[1])[0];
+  const type = topScore > 0 ? topType : null;
   return {
     flags,
     scamType: flags.length ? type : null,

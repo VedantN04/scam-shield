@@ -9,6 +9,8 @@ export const WEIGHTS = {
   urgency: 15,
   reward: 15,
   link_in_message: 10,
+  advance_fee: 30, // job/task: pay first to unlock work or withdraw
+  task_bait: 20, // job/task: daily earnings, liking posts, commissions, Telegram groups
   // url
   http_link: 10,
   ip_link: 25,
@@ -57,6 +59,16 @@ const EXTRA_TEXT = {
     en: { label: 'Payment note mentions refund / prize / KYC', explanation: 'Real refunds and prizes never ask you to pay or scan a QR code; paying sends money out of your account.' },
     hi: { label: 'भुगतान नोट में रिफंड / इनाम / KYC', explanation: 'असली रिफंड या इनाम के लिए कभी भुगतान या QR स्कैन नहीं करना पड़ता; भुगतान करने से पैसे आपके खाते से जाते हैं।' },
     mr: { label: 'पेमेंट नोटमध्ये परतावा / बक्षीस / KYC', explanation: 'खरा परतावा किंवा बक्षीस मिळवण्यासाठी कधीही पैसे भरावे किंवा QR स्कॅन करावा लागत नाही; पैसे भरल्यास ते तुमच्या खात्यातून जातात.' },
+  },
+  advance_fee: {
+    en: { label: 'Pay first to earn / withdraw', explanation: 'Real jobs never ask you to deposit money to unlock tasks or withdraw your earnings. This is how task scams take your money.' },
+    hi: { label: 'कमाने / निकालने के लिए पहले भुगतान', explanation: 'असली नौकरी में टास्क खोलने या कमाई निकालने के लिए पैसे जमा नहीं करवाए जाते। टास्क स्कैम इसी तरह पैसे लेते हैं।' },
+    mr: { label: 'कमाई / पैसे काढण्यासाठी आधी पैसे भरा', explanation: 'खरी नोकरी टास्क सुरू करण्यासाठी किंवा कमाई काढण्यासाठी पैसे जमा करायला सांगत नाही. टास्क फसवणूक अशीच पैसे घेते.' },
+  },
+  task_bait: {
+    en: { label: 'Easy-money task offer', explanation: 'Promises of daily earnings for liking posts, rating products or Telegram tasks are the hook of fake job scams.' },
+    hi: { label: 'आसान कमाई वाला टास्क ऑफ़र', explanation: 'पोस्ट लाइक करने, प्रोडक्ट रेट करने या Telegram टास्क के बदले रोज़ कमाई का वादा नकली नौकरी स्कैम का चारा है।' },
+    mr: { label: 'सोप्या कमाईची टास्क ऑफर', explanation: 'पोस्ट लाईक करणे, प्रॉडक्ट रेट करणे किंवा Telegram टास्कसाठी रोज कमाईचे आमिष हे बनावट नोकरी फसवणुकीचे जाळे आहे.' },
   },
   similar_report: {
     en: { label: 'Matches a reported scam', explanation: 'This closely matches a scam other users have reported (demo data; unverified).' },

@@ -96,10 +96,50 @@ describe('text rules', () => {
     expect(r.scamType).toBe('digital_arrest');
   });
 
-  it('job task bait', () => {
-    const r = check('Earn ₹5,000 daily by liking posts. Deposit ₹199 to unlock premium tasks.');
-    expect(ids(r)).toContain('reward');
+  it('job task bait: advance fee + task bait, medium-high even without reports', () => {
+    const msg = 'Earn ₹5,000 daily by liking posts. Deposit ₹199 to unlock premium tasks.';
+    const r = check(msg, { reports: [] });
+    expect(ids(r)).toEqual(['advance_fee', 'task_bait']);
     expect(r.scamType).toBe('job_task');
+    expect(r.score).toBeGreaterThanOrEqual(60);
+    expect(matchTexts(r, 'advance_fee')).toEqual(['Deposit ₹199 to unlock premium tasks']);
+    expect(matchTexts(r, 'task_bait')).toEqual(['Earn ₹5,000 daily', 'by liking posts', 'premium tasks']);
+    expectValidPositions(r);
+    // with the seed reports it also matches the known report -> high
+    const seeded = check(msg);
+    expect(ids(seeded)).toEqual(['advance_fee', 'similar_report', 'task_bait']);
+    expect(seeded.risk).toBe('high');
+  });
+
+  it.each([
+    ['Your task slot expires in 10 minutes. Pay a refundable deposit to continue.', 'advance_fee'],
+    ['Guaranteed reward! Complete one more task and pay a small activation fee to withdraw earnings.', 'advance_fee'],
+    ['Part time job: earn Rs 3000 per day rating hotels. Join our Telegram group for tasks. 30% task commission.', 'task_bait'],
+    ['Ghar baithe roz 2000 kamao, bas YouTube videos like karo. Telegram group join karo.', 'task_bait'],
+    ['हर दिन निश्चित कमाई पाएं, पोस्ट लाइक करके तुरंत पैसे कमाएं।', 'task_bait'],
+  ])('job scam: %s', (msg, rule) => {
+    const r = check(msg, { reports: [] });
+    expect(ids(r)).toContain(rule);
+    expect(r.scamType).toBe('job_task');
+    expect(r.risk).not.toBe('low');
+  });
+
+  it('task bait weight grows with distinct signals (max 40)', () => {
+    const f = check('Part time job: earn Rs 3000 per day rating hotels. Join our Telegram group. 30% task commission.', { reports: [] })
+      .flags.find((x) => x.id === 'task_bait');
+    expect(f.matches.length).toBeGreaterThanOrEqual(3);
+    expect(f.weight).toBe(40);
+  });
+
+  it.each([
+    'Join our Telegram channel for daily news updates',
+    'Work from home opportunity at Infosys, apply on the careers page',
+    'Hi, can you pay the deposit for the flat tomorrow?',
+    'Salary credited: Rs 45,000 to your account XX1234. -HDFC Bank',
+    'Your Netflix payment failed. Please update your card.',
+  ])('no job flags on normal message: %s', (msg) => {
+    const r = check(msg, { reports: [] });
+    expect(ids(r).filter((i) => i === 'advance_fee' || i === 'task_bait')).toEqual([]);
   });
 
   it('localizes labels with English fallback', () => {
