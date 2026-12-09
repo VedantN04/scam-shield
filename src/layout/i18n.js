@@ -9,6 +9,10 @@ const STRINGS = {
   en: {
     appName: 'Scam Shield',
     check: 'Check',
+    checkMessage: 'Message / Link',
+    checkQr: 'Scan QR',
+    checkPhone: 'Check number',
+    howItWorks: 'How it works',
     report: 'Report',
     alerts: 'Alerts',
     learn: 'Learn',
@@ -58,6 +62,10 @@ const STRINGS = {
   hi: {
     appName: 'स्कैम शील्ड',
     check: 'जाँचें',
+    checkMessage: 'मैसेज / लिंक',
+    checkQr: 'QR स्कैन करें',
+    checkPhone: 'नंबर जाँचें',
+    howItWorks: 'यह कैसे काम करता है',
     report: 'रिपोर्ट करें',
     alerts: 'अलर्ट',
     learn: 'सीखें',
@@ -107,6 +115,10 @@ const STRINGS = {
   mr: {
     appName: 'स्कॅम शील्ड',
     check: 'तपासा',
+    checkMessage: 'मेसेज / लिंक',
+    checkQr: 'QR स्कॅन करा',
+    checkPhone: 'नंबर तपासा',
+    howItWorks: 'हे कसे काम करते',
     report: 'तक्रार करा',
     alerts: 'सूचना',
     learn: 'शिका',

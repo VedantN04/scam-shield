@@ -8,6 +8,7 @@ import Admin from './pages/Admin/index.jsx'
 import Alerts from './pages/Alerts/index.jsx'
 import Learn from './pages/Learn/index.jsx'
 import LearnModule from './pages/Learn/Module.jsx'
+import HowItWorks from './pages/HowItWorks/index.jsx'
 import NotFound from './pages/NotFound.jsx'
 
 export default function App() {
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="alerts" element={<Alerts />} />
         <Route path="learn" element={<Learn />} />
         <Route path="learn/:moduleId" element={<LearnModule />} />
+        <Route path="how-it-works" element={<HowItWorks />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

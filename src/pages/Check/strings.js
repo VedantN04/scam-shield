@@ -186,8 +186,83 @@ const SCAM_TYPES = {
   reward: { en: 'Fake reward / prize', hi: 'नकली इनाम', mr: 'बनावट बक्षीस' },
 }
 
+
+// Tabs, QR / phone panels and the score breakdown.
+const MORE = {
+  en: {
+    tab_message: 'Message / Link',
+    tab_qr: 'Scan QR',
+    tab_phone: 'Check number',
+    hint_message: 'SMS, WhatsApp text, a link or a UPI ID. English, Hinglish, हिंदी and मराठी all work.',
+    hint_qr: 'Upload a photo or screenshot of a QR code — or paste a UPI link / UPI ID.',
+    hint_phone: 'Any format: 98765 43210, +91-98765-43210, 0092…',
+    qrDrop: 'Drop a QR image here or click to upload',
+    qrDropSub: 'PNG / JPG · decoded on your device, nothing is uploaded',
+    qrPaste: 'or paste upi://pay?… / UPI ID / link',
+    sampleQrs: 'Sample QR codes (click to scan):',
+    qr_shop: 'Shop QR',
+    qr_refund: '“Refund” QR',
+    qr_link: 'Link QR',
+    phonePlaceholder: 'Enter phone number',
+    calcTitle: 'How we calculated this',
+    calcRule: 'Rule that fired',
+    calcPoints: 'Points',
+    calcTotal: 'Total',
+    calcCapped: 'Capped at 100',
+    calcScale: 'Low < 30 · Suspicious 30–60 · High > 60',
+    calcNone: 'No rules fired, so the score is 0.',
+  },
+  hi: {
+    tab_message: 'मैसेज / लिंक',
+    tab_qr: 'QR स्कैन करें',
+    tab_phone: 'नंबर जाँचें',
+    hint_message: 'SMS, WhatsApp संदेश, लिंक या UPI ID। English, Hinglish, हिंदी और मराठी सब चलते हैं।',
+    hint_qr: 'QR कोड की फ़ोटो या स्क्रीनशॉट अपलोड करें — या UPI लिंक / UPI ID पेस्ट करें।',
+    hint_phone: 'किसी भी फ़ॉर्मैट में: 98765 43210, +91-98765-43210, 0092…',
+    qrDrop: 'QR तस्वीर यहाँ छोड़ें या अपलोड करने के लिए क्लिक करें',
+    qrDropSub: 'PNG / JPG · आपके डिवाइस पर ही पढ़ा जाता है, कुछ अपलोड नहीं होता',
+    qrPaste: 'या upi://pay?… / UPI ID / लिंक पेस्ट करें',
+    sampleQrs: 'नमूना QR कोड (स्कैन करने के लिए क्लिक करें):',
+    qr_shop: 'दुकान QR',
+    qr_refund: '“रिफंड” QR',
+    qr_link: 'लिंक QR',
+    phonePlaceholder: 'फ़ोन नंबर डालें',
+    calcTitle: 'स्कोर कैसे बना',
+    calcRule: 'लागू हुआ नियम',
+    calcPoints: 'अंक',
+    calcTotal: 'कुल',
+    calcCapped: '100 पर सीमित',
+    calcScale: 'कम < 30 · संदिग्ध 30–60 · उच्च > 60',
+    calcNone: 'कोई नियम लागू नहीं हुआ, इसलिए स्कोर 0 है।',
+  },
+  mr: {
+    tab_message: 'मेसेज / लिंक',
+    tab_qr: 'QR स्कॅन करा',
+    tab_phone: 'नंबर तपासा',
+    hint_message: 'SMS, WhatsApp संदेश, लिंक किंवा UPI ID. English, Hinglish, हिंदी आणि मराठी सर्व चालतात.',
+    hint_qr: 'QR कोडचा फोटो किंवा स्क्रीनशॉट अपलोड करा — किंवा UPI लिंक / UPI ID पेस्ट करा.',
+    hint_phone: 'कोणत्याही स्वरूपात: 98765 43210, +91-98765-43210, 0092…',
+    qrDrop: 'QR चित्र येथे टाका किंवा अपलोड करण्यासाठी क्लिक करा',
+    qrDropSub: 'PNG / JPG · तुमच्या डिव्हाइसवरच वाचले जाते, काहीही अपलोड होत नाही',
+    qrPaste: 'किंवा upi://pay?… / UPI ID / लिंक पेस्ट करा',
+    sampleQrs: 'नमुना QR कोड (स्कॅन करण्यासाठी क्लिक करा):',
+    qr_shop: 'दुकान QR',
+    qr_refund: '“रिफंड” QR',
+    qr_link: 'लिंक QR',
+    phonePlaceholder: 'फोन नंबर टाका',
+    calcTitle: 'स्कोअर कसा काढला',
+    calcRule: 'लागू झालेला नियम',
+    calcPoints: 'गुण',
+    calcTotal: 'एकूण',
+    calcCapped: '100 वर मर्यादित',
+    calcScale: 'कमी < 30 · संशयास्पद 30–60 · जास्त > 60',
+    calcNone: 'कोणताही नियम लागू झाला नाही, म्हणून स्कोअर 0 आहे.',
+  },
+}
+
 /** s('key', lang) — page string with English fallback (arrays allowed). */
-export const s = (key, lang = 'en') => STRINGS[lang]?.[key] ?? STRINGS.en[key] ?? key
+export const s = (key, lang = 'en') =>
+  MORE[lang]?.[key] ?? STRINGS[lang]?.[key] ?? MORE.en[key] ?? STRINGS.en[key] ?? key
 
 /** Scam type label; unknown types are prettified ("job_task" -> "Job task"). */
 export const scamTypeLabel = (type, lang = 'en') => {

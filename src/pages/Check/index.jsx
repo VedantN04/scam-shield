@@ -1,27 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { MessageSquareText, Phone, QrCode, Upload } from 'lucide-react'
 import { analyzeSync, detectType } from '../../checker/index.js'
 import { useBlocked, useLang, useReports } from '../../hooks/useStore.js'
 import { t } from '../../layout/i18n.js'
 import { Card, PageHeader } from '../../layout/ui.jsx'
 import Result from './Result.jsx'
+import { CHECK_TABS, TAB_TYPE } from './links.js'
 import { readQrFromFile } from './qrImage.js'
 import { SAMPLES } from './samples.js'
 import { s } from './strings.js'
 
-const TYPES = ['auto', 'text', 'url', 'upi', 'phone']
+const TAB_ICON = { message: MessageSquareText, qr: QrCode, phone: Phone }
 const digits10 = (n) => String(n ?? '').replace(/\D/g, '').slice(-10)
-
-function QrIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <rect x="3" y="3" width="7" height="7" rx="1" />
-      <rect x="14" y="3" width="7" height="7" rx="1" />
-      <rect x="3" y="14" width="7" height="7" rx="1" />
-      <path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" strokeLinecap="round" />
-    </svg>
-  )
-}
 
 // Engine scam types use underscores (job_task); the app's shared ids (src/lib/reports.js) use hyphens (job-task).
 const toSharedType = (type) => (type ? String(type).replace(/_/g, '-') : '')
@@ -38,33 +29,45 @@ function toPrefill(result) {
   }
 }
 
+const chip =
+  'rounded-full bg-navy-50 px-3 py-1 font-medium text-navy-700 ring-1 ring-navy-100 transition hover:bg-navy-100 hover:text-fg'
+
 export default function Check() {
   const [lang] = useLang()
   const reports = useReports()
   const blocked = useBlocked()
   const navigate = useNavigate()
-  const [params] = useSearchParams()
-  const initial = params.get('q') || '' // /check?q=... deep link (demo links, "check this" from other pages)
+  const [params, setParams] = useSearchParams()
 
-  const [draft, setDraft] = useState(initial)
-  const [typeChoice, setTypeChoice] = useState('auto')
-  const [submitted, setSubmitted] = useState(initial || null) // the exact string that was checked
+  // URL is the source of truth for the tab: /check?tab=message|qr|phone (&q=... runs a check)
+  const tabParam = params.get('tab')
+  const q = params.get('q') || ''
+  const tab = CHECK_TABS.includes(tabParam) ? tabParam : q && detectType(q) === 'phone' ? 'phone' : 'message'
+
+  const [draft, setDraft] = useState(q)
+  const [submitted, setSubmitted] = useState(q ? { value: q, tab } : null)
   const [qrMsg, setQrMsg] = useState(null) // { kind: 'ok' | 'error', key }
+  const [dragging, setDragging] = useState(false)
   const fileRef = useRef(null)
   const resultRef = useRef(null)
 
-  const detected = draft.trim() ? detectType(draft) : null
+  // Following a new deep link while already on /check (navbar dropdown, Home cards) resets the page.
+  const linkKey = `${tabParam}|${q}`
+  const [seenKey, setSeenKey] = useState(linkKey)
+  if (seenKey !== linkKey) {
+    setSeenKey(linkKey)
+    setDraft(q)
+    setSubmitted(q ? { value: q, tab } : null)
+    setQrMsg(null)
+  }
+
+  const detected = tab === 'phone' ? 'phone' : draft.trim() ? detectType(draft) : null
 
   // Re-runs when language, reports or the block list change, so labels/flags stay live.
   const result = useMemo(() => {
     if (!submitted) return null
-    return analyzeSync(submitted, {
-      type: typeChoice === 'auto' ? undefined : typeChoice,
-      lang,
-      reports,
-      blocked,
-    })
-  }, [submitted, typeChoice, lang, reports, blocked])
+    return analyzeSync(submitted.value, { type: TAB_TYPE[submitted.tab], lang, reports, blocked })
+  }, [submitted, lang, reports, blocked])
 
   useEffect(() => {
     if (submitted && resultRef.current && window.innerWidth < 1024) {
@@ -72,15 +75,15 @@ export default function Check() {
     }
   }, [submitted])
 
-  const run = (value) => {
-    const v = value ?? draft
-    if (!v.trim()) return
-    setSubmitted(v)
+  const selectTab = (next) => setParams({ tab: next }, { replace: true })
+
+  const run = (value = draft, forTab = tab) => {
+    if (!value.trim()) return
+    setSubmitted({ value, tab: forTab })
   }
 
-  const onSample = (value) => {
+  const runSample = (value) => {
     setDraft(value)
-    setTypeChoice('auto')
     setQrMsg(null)
     run(value)
   }
@@ -89,23 +92,29 @@ export default function Check() {
     setDraft('')
     setSubmitted(null)
     setQrMsg(null)
-    setTypeChoice('auto')
   }
 
-  const onQrFile = async (e) => {
+  const scanImage = async (fileOrBlob) => {
+    try {
+      const text = await readQrFromFile(fileOrBlob)
+      if (!text) return setQrMsg({ kind: 'error', key: 'qrNone' })
+      setDraft(text)
+      setQrMsg({ kind: 'ok', key: 'qrRead' })
+      run(text, 'qr')
+    } catch {
+      setQrMsg({ kind: 'error', key: 'qrError' })
+    }
+  }
+
+  const onQrFile = (e) => {
     const file = e.target.files?.[0]
     e.target.value = '' // allow re-uploading the same file
-    if (!file) return
+    if (file) scanImage(file)
+  }
+
+  const scanSampleQr = async (src) => {
     try {
-      const text = await readQrFromFile(file)
-      if (!text) {
-        setQrMsg({ kind: 'error', key: 'qrNone' })
-        return
-      }
-      setDraft(text)
-      setTypeChoice('auto')
-      setQrMsg({ kind: 'ok', key: 'qrRead' })
-      run(text)
+      scanImage(await (await fetch(src)).blob())
     } catch {
       setQrMsg({ kind: 'error', key: 'qrError' })
     }
@@ -115,111 +124,173 @@ export default function Check() {
     result?.type === 'phone' &&
     blocked.some((b) => digits10(typeof b === 'object' ? b.number ?? b.phone : b) === digits10(result.parsed?.normalized))
 
+  const submitRow = (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <span className="text-sm text-navy-500">
+        {detected && tab !== 'phone' ? `${s('detected', lang)}: ${s(`type_${detected}`, lang)}` : ''}
+      </span>
+      <div className="flex flex-wrap gap-2">
+        {(draft || submitted) && (
+          <button type="button" onClick={onClear} className="rounded-full px-4 py-2 font-semibold text-navy-500 transition hover:text-fg">
+            {s('clear', lang)}
+          </button>
+        )}
+        <button
+          type="submit"
+          disabled={!draft.trim()}
+          className="rounded-full bg-navy-900 px-5 py-2 font-semibold text-white shadow-sm transition hover:bg-navy-800 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          {s('checkBtn', lang)}
+        </button>
+      </div>
+    </div>
+  )
+
   return (
     <div className="space-y-6">
       <PageHeader title={t('check', lang)} subtitle={s('subtitle', lang)} />
 
-      <Card className="space-y-4">
+      <Card className="space-y-4 p-0!">
+        {/* Tabs */}
+        <div className="flex border-b border-border" role="tablist" aria-label={t('check', lang)}>
+          {CHECK_TABS.map((tb) => {
+            const Icon = TAB_ICON[tb]
+            const active = tab === tb
+            return (
+              <button
+                key={tb}
+                type="button"
+                role="tab"
+                id={`tab-${tb}`}
+                aria-selected={active}
+                aria-controls="check-panel"
+                onClick={() => selectTab(tb)}
+                className={`relative flex flex-1 items-center justify-center gap-2 px-3 py-3.5 text-sm font-semibold transition sm:text-[15px] ${
+                  active ? 'text-accent' : 'text-muted hover:text-fg'
+                }`}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                <span className="truncate">{s(`tab_${tb}`, lang)}</span>
+                {active && <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-scan" aria-hidden="true" />}
+              </button>
+            )
+          })}
+        </div>
+
         <form
+          id="check-panel"
+          role="tabpanel"
+          aria-labelledby={`tab-${tab}`}
           onSubmit={(e) => {
             e.preventDefault()
             run()
           }}
-          className="space-y-3"
+          className="space-y-3 px-5 pb-5"
         >
-          <label htmlFor="check-input" className="sr-only">
-            {s('placeholder', lang)}
-          </label>
-          <textarea
-            id="check-input"
-            value={draft}
-            onChange={(e) => {
-              setDraft(e.target.value)
-              setQrMsg(null)
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
-                e.preventDefault()
-                run()
-              }
-            }}
-            rows={4}
-            placeholder={s('placeholder', lang)}
-            className="w-full resize-y rounded-xl border-0 bg-navy-50 p-4 text-[15px] text-navy-900 ring-1 ring-navy-100 placeholder:text-navy-300 focus:bg-white focus:ring-2 focus:ring-navy-500 focus:outline-none"
-          />
+          <p className="text-sm text-muted">{s(`hint_${tab}`, lang)}</p>
 
-          {qrMsg && (
-            <p className={`text-sm ${qrMsg.kind === 'error' ? 'text-risk-high' : 'text-navy-600'}`} role="status">
-              {s(qrMsg.key, lang)}
-            </p>
+          {tab === 'message' && (
+            <textarea
+              aria-label={s('placeholder', lang)}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+                  e.preventDefault()
+                  run()
+                }
+              }}
+              rows={4}
+              placeholder={s('placeholder', lang)}
+              className="w-full resize-y rounded-xl border-0 bg-navy-50 p-4 text-[15px] text-fg ring-1 ring-border placeholder:text-faint focus:ring-2 focus:ring-accent focus:outline-none"
+            />
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            {/* Type: auto-detect with manual override */}
-            <div className="inline-flex flex-wrap rounded-full bg-navy-50 p-1 text-sm ring-1 ring-navy-100" role="radiogroup" aria-label="Input type">
-              {TYPES.map((tp) => {
-                const selected = typeChoice === tp
-                return (
-                  <button
-                    key={tp}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    onClick={() => setTypeChoice(tp)}
-                    className={`rounded-full px-3 py-1 font-medium transition ${
-                      selected ? 'bg-white text-navy-900 shadow-sm ring-1 ring-navy-100' : 'text-navy-500 hover:text-navy-800'
-                    }`}
-                  >
-                    {tp === 'auto'
-                      ? `${s('typeAuto', lang)}${selected && detected ? ` · ${s(`type_${detected}`, lang)}` : ''}`
-                      : s(`type_${tp}`, lang)}
-                  </button>
-                )
-              })}
-            </div>
-
-            <div className="flex flex-wrap gap-2">
+          {tab === 'qr' && (
+            <>
               <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onQrFile} />
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 font-semibold text-navy-800 ring-1 ring-navy-200 transition hover:bg-navy-50"
+                onDragOver={(e) => {
+                  e.preventDefault()
+                  setDragging(true)
+                }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={(e) => {
+                  e.preventDefault()
+                  setDragging(false)
+                  const f = e.dataTransfer.files?.[0]
+                  if (f) scanImage(f)
+                }}
+                className={`flex w-full flex-col items-center gap-2 rounded-xl border-2 border-dashed px-4 py-8 text-center transition ${
+                  dragging ? 'border-accent bg-accent/10' : 'border-border-strong hover:border-accent/60 hover:bg-white/[0.02]'
+                }`}
               >
-                <QrIcon /> {s('uploadQr', lang)}
+                <Upload className="h-7 w-7 text-accent" />
+                <span className="font-semibold text-fg">{s('qrDrop', lang)}</span>
+                <span className="text-xs text-faint">{s('qrDropSub', lang)}</span>
               </button>
-              {(draft || submitted) && (
-                <button type="button" onClick={onClear} className="rounded-full px-4 py-2 font-semibold text-navy-500 transition hover:text-navy-800">
-                  {s('clear', lang)}
-                </button>
-              )}
-              <button
-                type="submit"
-                disabled={!draft.trim()}
-                className="rounded-full bg-navy-900 px-5 py-2 font-semibold text-white shadow-sm transition hover:bg-navy-800 disabled:cursor-not-allowed disabled:bg-navy-200"
-              >
-                {s('checkBtn', lang)}
-              </button>
-            </div>
+              <input
+                aria-label={s('qrPaste', lang)}
+                value={draft}
+                onChange={(e) => {
+                  setDraft(e.target.value)
+                  setQrMsg(null)
+                }}
+                placeholder={s('qrPaste', lang)}
+                className="w-full rounded-xl border-0 bg-navy-50 px-4 py-3 font-mono text-sm text-fg ring-1 ring-border placeholder:font-sans placeholder:text-faint focus:ring-2 focus:ring-accent focus:outline-none"
+              />
+            </>
+          )}
+
+          {tab === 'phone' && (
+            <input
+              aria-label={s('phonePlaceholder', lang)}
+              type="tel"
+              inputMode="tel"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder={s('phonePlaceholder', lang)}
+              className="w-full rounded-xl border-0 bg-navy-50 px-4 py-3.5 text-lg tracking-wide text-fg ring-1 ring-border placeholder:text-base placeholder:tracking-normal placeholder:text-faint focus:ring-2 focus:ring-accent focus:outline-none"
+            />
+          )}
+
+          {qrMsg && (
+            <p className={`text-sm ${qrMsg.kind === 'error' ? 'text-danger' : 'text-muted'}`} role="status">
+              {s(qrMsg.key, lang)}
+            </p>
+          )}
+
+          {submitRow}
+
+          <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3 text-sm">
+            {tab === 'qr' ? (
+              <>
+                <span className="text-navy-500">{s('sampleQrs', lang)}</span>
+                {SAMPLES.qrImages.map((qr) => (
+                  <button key={qr.id} type="button" onClick={() => scanSampleQr(qr.src)} className={`${chip} inline-flex items-center gap-2 py-1 pl-1`}>
+                    <img src={qr.src} alt="" className="h-7 w-7 rounded bg-white p-0.5" />
+                    {s(qr.labelKey, lang)}
+                  </button>
+                ))}
+              </>
+            ) : (
+              <>
+                <span className="text-navy-500">{s('tryExample', lang)}</span>
+                {SAMPLES[tab].map((ex) => (
+                  <button key={ex.id} type="button" onClick={() => runSample(ex.value)} className={chip}>
+                    {ex.label}
+                  </button>
+                ))}
+              </>
+            )}
           </div>
         </form>
-
-        <div className="flex flex-wrap items-center gap-2 border-t border-navy-100 pt-3 text-sm">
-          <span className="text-navy-500">{s('tryExample', lang)}</span>
-          {SAMPLES.map((ex) => (
-            <button
-              key={ex.id}
-              type="button"
-              onClick={() => onSample(ex.value)}
-              className="rounded-full bg-navy-50 px-3 py-1 font-medium text-navy-700 ring-1 ring-navy-100 transition hover:bg-navy-100"
-            >
-              {ex.label}
-            </button>
-          ))}
-        </div>
       </Card>
 
       {result && (
-        <div ref={resultRef} className="scroll-mt-4">
+        <div ref={resultRef} className="scroll-mt-20">
           <Result
             result={result}
             lang={lang}

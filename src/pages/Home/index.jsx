@@ -1,18 +1,19 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Ban, BookOpen, ClipboardList, Languages, Megaphone, MessageSquareWarning, QrCode, Search } from 'lucide-react'
+import { BookOpen, ClipboardList, Languages, Megaphone, MessageSquareWarning, Phone, QrCode, Search } from 'lucide-react'
 import { getBlocked, getReports } from '../../store.js'
 import { useBlocked, useLang, useReports } from '../../hooks/useStore.js'
 import { t } from '../../layout/i18n.js'
 import LivePreview from './LivePreview.jsx'
 import { EXAMPLES, SCAM_PHRASES, SPECIMEN, homeStats, trendingAlerts } from './homeData.js'
+import { HINDI_EXAMPLE, checkHref } from '../Check/links.js'
 
 const L = (o, lang) => o[lang] ?? o.en
 
 const BEFORE = [
   {
-    to: '/check', icon: MessageSquareWarning,
-    title: { en: 'Check a message or link', hi: 'मैसेज या लिंक जाँचें', mr: 'मेसेज किंवा लिंक तपासा' },
+    to: checkHref('message'), icon: MessageSquareWarning,
+    title: { en: 'Message & link checker', hi: 'मैसेज और लिंक जाँच', mr: 'मेसेज आणि लिंक तपासणी' },
     desc: {
       en: 'Finds fake deadlines, threats, OTP requests and lookalike bank links.',
       hi: 'नकली डेडलाइन, धमकी, OTP की माँग और बैंक जैसे दिखने वाले नकली लिंक पकड़ता है।',
@@ -20,8 +21,8 @@ const BEFORE = [
     },
   },
   {
-    to: '/check', icon: QrCode,
-    title: { en: 'Check a QR code or UPI ID', hi: 'QR कोड या UPI ID जाँचें', mr: 'QR कोड किंवा UPI ID तपासा' },
+    to: checkHref('qr'), icon: QrCode,
+    title: { en: 'QR & UPI safety', hi: 'QR और UPI सुरक्षा', mr: 'QR आणि UPI सुरक्षा' },
     desc: {
       en: 'Shows who you are really paying, and warns about “refunds” that take money.',
       hi: 'दिखाता है कि आप असल में किसे पैसे भेज रहे हैं, और पैसे लेने वाले “रिफंड” से सावधान करता है।',
@@ -29,8 +30,8 @@ const BEFORE = [
     },
   },
   {
-    to: '/check', icon: Languages,
-    title: { en: 'Reads Hindi, Marathi and Hinglish', hi: 'हिंदी, मराठी और हिंग्लिश समझता है', mr: 'हिंदी, मराठी आणि हिंग्लिश समजते' },
+    to: checkHref('message', HINDI_EXAMPLE), icon: Languages,
+    title: { en: 'Multilingual detection', hi: 'बहुभाषी पहचान', mr: 'बहुभाषिक ओळख' },
     desc: {
       en: 'Scam messages are rarely in clean English. The checker understands how they are actually written.',
       hi: 'स्कैम मैसेज शायद ही साफ़ अंग्रेज़ी में होते हैं। चेकर समझता है कि वे असल में कैसे लिखे जाते हैं।',
@@ -41,17 +42,17 @@ const BEFORE = [
 
 const AFTER = [
   {
-    to: '/alerts', icon: Ban,
-    title: { en: 'Block the number', hi: 'नंबर ब्लॉक करें', mr: 'नंबर ब्लॉक करा' },
+    to: checkHref('phone'), icon: Phone,
+    title: { en: 'Scam number check & block', hi: 'स्कैम नंबर जाँचें और ब्लॉक करें', mr: 'फसवा नंबर तपासा आणि ब्लॉक करा' },
     desc: {
-      en: 'Add it to your blocklist and follow the steps to block it on your phone.',
-      hi: 'इसे अपनी ब्लॉकलिस्ट में जोड़ें और फ़ोन पर ब्लॉक करने के स्टेप्स देखें।',
-      mr: 'तो ब्लॉकलिस्टमध्ये जोडा आणि फोनवर ब्लॉक करण्याच्या पायऱ्या पहा.',
+      en: 'See how many people reported a number, then add it to your blocklist and block it on your phone.',
+      hi: 'देखें कि कितने लोगों ने नंबर की रिपोर्ट की, फिर उसे ब्लॉकलिस्ट में जोड़ें और फ़ोन पर ब्लॉक करें।',
+      mr: 'किती लोकांनी नंबरची तक्रार केली ते पहा, मग तो ब्लॉकलिस्टमध्ये जोडा आणि फोनवर ब्लॉक करा.',
     },
   },
   {
     to: '/report', icon: ClipboardList,
-    title: { en: 'Report it and track it', hi: 'रिपोर्ट करें और ट्रैक करें', mr: 'तक्रार करा आणि मागोवा घ्या' },
+    title: { en: 'Report & track', hi: 'रिपोर्ट और ट्रैक करें', mr: 'तक्रार आणि मागोवा' },
     desc: {
       en: 'Get a tracking ID and see when a reviewer acts on your report.',
       hi: 'ट्रैकिंग ID पाएँ और देखें कि समीक्षक कब आपकी रिपोर्ट पर कार्रवाई करते हैं।',
@@ -60,7 +61,7 @@ const AFTER = [
   },
   {
     to: '/learn', icon: BookOpen,
-    title: { en: 'Learn the common tricks', hi: 'आम चालें पहचानना सीखें', mr: 'नेहमीच्या युक्त्या ओळखायला शिका' },
+    title: { en: 'Learn & quiz', hi: 'सीखें और क्विज़', mr: 'शिका आणि क्विझ' },
     desc: {
       en: 'Five short lessons with quizzes: KYC, electricity bills, digital arrest, job tasks and refunds.',
       hi: 'क्विज़ के साथ पाँच छोटे पाठ: KYC, बिजली बिल, डिजिटल अरेस्ट, जॉब टास्क और रिफंड।',
@@ -272,7 +273,12 @@ function Trending({ lang }) {
 function HowItWorks({ lang }) {
   return (
     <section>
-      <h2 className="type-display text-[1.9rem] leading-tight text-fg">{t('howTitle', lang)}</h2>
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 className="type-display text-[1.9rem] leading-tight text-fg">{t('howTitle', lang)}</h2>
+        <Link to="/how-it-works" className="font-semibold text-accent underline-offset-4 hover:underline">
+          {t('howItWorks', lang)} →
+        </Link>
+      </div>
       <ol className="relative mt-8 grid gap-8 md:grid-cols-3 md:gap-10">
         {STEPS.map(({ icon: Icon, title, desc }, i) => (
           <li key={title.en} className="relative flex gap-4 md:block">

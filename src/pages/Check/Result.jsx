@@ -170,6 +170,65 @@ function SimilarReports({ items, lang }) {
   )
 }
 
+/** Expandable score breakdown: every rule that fired, its points, and the total (= the score). */
+function ScoreBreakdown({ result, lang }) {
+  const sum = result.flags.reduce((n, f) => n + f.weight, 0)
+  return (
+    <details className="group card p-0!">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-semibold text-fg [&::-webkit-details-marker]:hidden">
+        <span>{s('calcTitle', lang)}</span>
+        <span className="flex items-center gap-2 text-sm font-medium text-muted">
+          <span className="tabular-nums">
+            {result.score} / 100
+          </span>
+          <span className="transition group-open:rotate-180" aria-hidden="true">▾</span>
+        </span>
+      </summary>
+      <div className="border-t border-border px-5 pt-3 pb-5">
+        {result.flags.length ? (
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left text-xs uppercase tracking-wide text-faint">
+                <th className="py-2 font-semibold">{s('calcRule', lang)}</th>
+                <th className="py-2 text-right font-semibold">{s('calcPoints', lang)}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {result.flags.map((f) => (
+                <tr key={f.id}>
+                  <td className="py-2 pr-4">
+                    <span className="text-fg">{f.label}</span>{' '}
+                    <code className="ml-1 rounded bg-navy-50 px-1.5 py-0.5 font-mono text-[11px] text-faint">{f.id}</code>
+                  </td>
+                  <td className="py-2 text-right font-semibold tabular-nums text-fg">+{f.weight}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr className="border-t-2 border-border-strong">
+                <td className="pt-3 font-semibold text-fg">
+                  {s('calcTotal', lang)}
+                  {sum > 100 && (
+                    <span className="ml-2 text-xs font-normal text-muted">
+                      ({sum} → {s('calcCapped', lang)})
+                    </span>
+                  )}
+                </td>
+                <td className="pt-3 text-right text-lg font-bold tabular-nums" style={{ color: RISK_COLOR[result.risk] }}>
+                  {result.score}
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        ) : (
+          <p className="text-sm text-muted">{s('calcNone', lang)}</p>
+        )}
+        <p className="mt-3 text-xs text-faint">{s('calcScale', lang)}</p>
+      </div>
+    </details>
+  )
+}
+
 /**
  * @param {{ result: object, lang: string, isBlocked: boolean, onBlock: () => void, onReport: () => void }} props
  */
@@ -224,6 +283,8 @@ export default function Result({ result, lang, isBlocked, onBlock, onReport }) {
               <p className="py-2 text-navy-500">{s('noFlags', lang)}</p>
             )}
           </Card>
+
+          <ScoreBreakdown result={result} lang={lang} />
 
           <SimilarReports items={result.similarReports} lang={lang} />
         </div>
