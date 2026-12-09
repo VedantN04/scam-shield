@@ -1,0 +1,159 @@
+import phrases from '../data/phrases.js';
+import { makeFlag } from './flags.js';
+import { TACTIC_KEYWORDS, PIN_TO_RECEIVE, TYPE_KEYWORDS } from './keywords.js';
+import { checkUrl } from './url.js';
+import { findAll, keywordRegex, mergeSpans, tokenize, wordsMatch } from './util.js';
+
+const TACTICS = ['urgency', 'threat', 'otp_request', 'reward'];
+
+// Function words ignored when fuzzy-matching phrases.
+const STOPWORDS = new Set(
+  (
+    'a an the your you yours to of in on for and or is are was will be been being our us we with has have this that it ' +
+    'my me at by from after before into as can may please do not any all its their them they he she his her ' +
+    'ka ki ke ko se mein me par hai hain ho aur ne kar karo karne liye ka hi ' +
+    'का की के को से में पर है हैं हो और ने कर करें आप आपका आपकी आपके हमें दिया जाएगा जाएगी जाएंगे लिए ' +
+    'आणि तुमचे तुमची तुमचा तुमच्या तुम्हाला केले जाईल करा आहे व ला ने चा ची चे'
+  ).split(/\s+/),
+);
+
+// Precompile phrases: [{ locale, scamType, tactic, text, words }]
+const PHRASES = Object.entries(phrases).flatMap(([locale, types]) =>
+  Object.entries(types).flatMap(([scamType, tactics]) =>
+    Object.entries(tactics).flatMap(([tactic, list]) =>
+      list.map((text) => ({
+        locale,
+        scamType,
+        tactic,
+        text,
+        words: [...new Set(tokenize(text).map((t) => t.word).filter((w) => !STOPWORDS.has(w)))],
+      })),
+    ),
+  ),
+);
+
+const KW_RE = Object.fromEntries(Object.entries(TACTIC_KEYWORDS).map(([k, v]) => [k, keywordRegex(v)]));
+const TYPE_RE = Object.fromEntries(Object.entries(TYPE_KEYWORDS).map(([k, v]) => [k, keywordRegex(v)]));
+
+/**
+ * Fuzzy phrase match: >=60% of the phrase's content words (min 2) appear
+ * within a window of about twice the phrase length. Returns spans per phrase.
+ */
+export function matchPhrases(text, phraseList = PHRASES) {
+  const toks = tokenize(text);
+  const hits = [];
+  for (const ph of phraseList) {
+    const need = Math.max(2, Math.ceil(ph.words.length * 0.6));
+    if (ph.words.length < 2) continue;
+    const win = ph.words.length * 2 + 2;
+    for (let i = 0; i < toks.length; i++) {
+      if (!ph.words.some((w) => wordsMatch(w, toks[i].word))) continue;
+      const found = new Set();
+      let last = i;
+      for (let j = i; j < Math.min(toks.length, i + win); j++) {
+        const w = ph.words.find((pw) => !found.has(pw) && wordsMatch(pw, toks[j].word));
+        if (w) {
+          found.add(w);
+          last = j;
+        }
+      }
+      if (found.size >= need) {
+        hits.push({ ...ph, score: found.size / ph.words.length, start: toks[i].start, end: toks[last].end });
+        i = last; // don't re-match inside the same span
+      }
+    }
+  }
+  return hits;
+}
+
+// URLs inside text: with scheme, www., or bare domain with a common TLD.
+const LINK_RE =
+  /(?:https?:\/\/|www\.)[^\s<>"'()]+|(?<![\p{L}\p{N}@.\/-])(?:[a-z0-9-]+\.)+(?:com|in|net|org|co|io|xyz|top|club|online|site|info|live|buzz|icu|tk|ml|ga|cf|gq|link|click|ly|gl|at|me|app|shop|vip|loan|win|cc|gd|id|sbs|cfd|support|help|invalid)(?:\/[^\s<>"'()]*)?(?![\p{L}\p{N}])/giu;
+
+export function extractLinks(text) {
+  return findAll(text, LINK_RE)
+    .map((m) => {
+      const trimmed = m.text.replace(/[.,;:!?)\]}'"]+$/, '');
+      return { start: m.start, end: m.start + trimmed.length, text: trimmed };
+    })
+    .filter((m) => m.text.length > 4);
+}
+
+/** OTP/PIN mentions that are actually requests (verb nearby, no "do not share"). */
+function otpRequests(text) {
+  const out = [];
+  for (const m of findAll(text, KW_RE.otp_mention)) {
+    if (/^pin$/i.test(m.text) && /^\s*code/i.test(text.slice(m.end))) continue; // postal PIN code
+    const lo = Math.max(0, m.start - 50);
+    const windowText = text.slice(lo, Math.min(text.length, m.end + 50));
+    if (!new RegExp(KW_RE.otp_verb.source, 'giu').test(windowText)) continue;
+    if (new RegExp(KW_RE.otp_negation.source, 'giu').test(windowText)) continue;
+    out.push(m);
+  }
+  return out;
+}
+
+/** Per-type keyword + phrase score. Returns { type, scores } (type null if nothing). */
+export function scoreScamTypes(text, phraseHits = matchPhrases(text)) {
+  const scores = Object.fromEntries(Object.keys(TYPE_KEYWORDS).map((t) => [t, 0]));
+  for (const [t, re] of Object.entries(TYPE_RE)) scores[t] += findAll(text, re).length;
+  for (const h of phraseHits) scores[h.scamType] = (scores[h.scamType] || 0) + 2 * h.score;
+  const [best, val] = Object.entries(scores).sort((a, b) => b[1] - a[1])[0];
+  return { type: val > 0 ? best : null, scores };
+}
+
+/**
+ * Text rules. Returns flags + parsed info; scoring/finalizing happens in index.js.
+ */
+export function checkText(text, { lang = 'en' } = {}) {
+  const links = extractLinks(text);
+  // Mask links so words inside URLs ("kyc-update") don't count as tactics.
+  const masked = links.reduce((s, l) => s.slice(0, l.start) + ' '.repeat(l.end - l.start) + s.slice(l.end), text);
+  const phraseHits = matchPhrases(masked);
+  const spans = { urgency: [], threat: [], otp_request: [], reward: [] };
+
+  spans.urgency.push(...findAll(masked, KW_RE.urgency));
+  spans.threat.push(...findAll(masked, KW_RE.threat));
+  spans.reward.push(...findAll(masked, KW_RE.reward));
+  spans.otp_request.push(...otpRequests(masked));
+  for (const h of phraseHits) {
+    // A phrase hit for otp_request still needs to pass the negation check.
+    if (h.tactic === 'otp_request' && new RegExp(KW_RE.otp_negation.source, 'iu').test(masked.slice(Math.max(0, h.start - 30), h.end))) continue;
+    spans[h.tactic].push({ start: h.start, end: h.end, text: text.slice(h.start, h.end) });
+  }
+
+  const flags = [];
+  for (const t of TACTICS) {
+    if (spans[t].length) flags.push(makeFlag(t, { lang, matches: mergeSpans(spans[t], text) }));
+  }
+
+  const pinSpans = PIN_TO_RECEIVE.flatMap((re) => findAll(masked, re));
+  if (pinSpans.length) {
+    flags.push(makeFlag('pin_to_receive', { lang, matches: mergeSpans(pinSpans, text) }));
+  }
+
+  const urlResults = [];
+  if (links.length) {
+    flags.push(makeFlag('link_in_message', { lang, matches: links.map((l) => ({ ...l })) }));
+    for (const l of links) {
+      const r = checkUrl(l.text, { lang, offset: l.start });
+      urlResults.push(r.parsed);
+      for (const f of r.flags) {
+        const existing = flags.find((x) => x.id === f.id);
+        if (existing) existing.matches = mergeSpans([...existing.matches, ...f.matches], text);
+        else flags.push(f);
+      }
+    }
+  }
+
+  const { type, scores } = scoreScamTypes(masked, phraseHits);
+  return {
+    flags,
+    scamType: flags.length ? type : null,
+    parsed: {
+      links: urlResults.filter(Boolean).map((p) => ({ url: p.raw, hostname: p.hostname, closestBrand: p.closestBrand || null })),
+      phraseHits: phraseHits.map(({ locale, scamType, tactic, text: phrase, score }) => ({ locale, scamType, tactic, phrase, score: +score.toFixed(2) })),
+      typeScores: scores,
+    },
+  };
+}

@@ -1,0 +1,20 @@
+{
+  "warning": "Synthetic demo QR codes only. Do not use them to make real payments or visit the example.invalid URL.",
+  "examples": [
+    {
+      "file": "01-normal-shop-upi.png",
+      "purpose": "Normal-looking demo shop payment QR; still inspect payee and amount before approving.",
+      "payload": "upi://pay?pa=greenbasket.demo@demo.invalid&pn=Green%20Basket%20Demo&cu=INR"
+    },
+    {
+      "file": "02-suspicious-refund-upi.png",
+      "purpose": "Demo refund lure with personal-looking VPA, SBI Refund payee label, and pre-filled amount.",
+      "payload": "upi://pay?pa=sbi.refund.demo@demo.invalid&pn=SBI%20Refund&am=499.00&cu=INR&tn=Demo%20refund%20claim"
+    },
+    {
+      "file": "03-lookalike-url.png",
+      "purpose": "Fake lookalike-style URL on reserved .invalid domain.",
+      "payload": "https://paytm-helpdesk.example.invalid/verify-refund"
+    }
+  ]
+}

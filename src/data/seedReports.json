@@ -1,0 +1,254 @@
+[
+  {
+    "id": "demo-rpt-001",
+    "isSynthetic": true,
+    "createdAt": "2026-12-01T09:15:00Z",
+    "type": "kyc",
+    "channel": "sms",
+    "phone": "+91-00000-10001",
+    "upiId": null,
+    "message": "Your bank KYC will be suspended today. Verify now at https://sbi-verify.example.invalid",
+    "tactics": [
+      "urgency",
+      "threat",
+      "link_in_message",
+      "lookalike_domain"
+    ],
+    "reportedBy": "demo-user-01",
+    "status": "unverified"
+  },
+  {
+    "id": "demo-rpt-002",
+    "isSynthetic": true,
+    "createdAt": "2026-12-01T10:20:00Z",
+    "type": "upi-refund",
+    "channel": "whatsapp",
+    "phone": "+91-00000-10002",
+    "upiId": "refund.demo01@demo.invalid",
+    "message": "Refund pending. Scan this code and enter your UPI PIN to receive ₹499.",
+    "tactics": [
+      "urgency",
+      "otp_request",
+      "pin_to_receive",
+      "upi_random_vpa",
+      "upi_prefilled_amount"
+    ],
+    "reportedBy": "demo-user-02",
+    "status": "unverified"
+  },
+  {
+    "id": "demo-rpt-003",
+    "isSynthetic": true,
+    "createdAt": "2026-12-01T12:45:00Z",
+    "type": "electricity",
+    "channel": "sms",
+    "phone": "+91-00000-10001",
+    "upiId": null,
+    "message": "Your electricity connection will be cut off at 9 PM. Pay immediately: http://198.51.100.24/bill",
+    "tactics": [
+      "urgency",
+      "threat",
+      "http_link",
+      "ip_link"
+    ],
+    "reportedBy": "demo-user-03",
+    "status": "unverified"
+  },
+  {
+    "id": "demo-rpt-004",
+    "isSynthetic": true,
+    "createdAt": "2026-12-02T08:05:00Z",
+    "type": "job-task",
+    "channel": "telegram",
+    "phone": "+91-00000-10003",
+    "upiId": "task.reward01@demo.invalid",
+    "message": "Earn ₹5,000 daily by liking posts. Deposit ₹199 to unlock premium tasks.",
+    "tactics": [
+      "reward",
+      "urgency"
+    ],
+    "reportedBy": "demo-user-04",
+    "status": "unverified"
+  },
+  {
+    "id": "demo-rpt-005",
+    "isSynthetic": true,
+    "createdAt": "2026-12-02T11:10:00Z",
+    "type": "digital-arrest",
+    "channel": "phone",
+    "phone": "+91-00000-10002",
+    "upiId": null,
+    "message": "A case has been filed in your name. Stay on video call and do not contact anyone.",
+    "tactics": [
+      "threat",
+      "urgency"
+    ],
+    "reportedBy": "demo-user-05",
+    "status": "unverified"
+  },
+  {
+    "id": "demo-rpt-006",
+    "isSynthetic": true,
+    "createdAt": "2026-12-02T14:30:00Z",
+    "type": "kyc",
+    "channel": "whatsapp",
+    "phone": "+91-00000-10001",
+    "upiId": null,
+    "message": "Aapka KYC band ho jayega. OTP agent ko bhejo aur account verify karo.",
+    "tactics": [
+      "urgency",
+      "threat",
+      "otp_request"
+    ],
+    "reportedBy": "demo-user-06",
+    "status": "unverified"
+  },
+  {
+    "id": "demo-rpt-007",
+    "isSynthetic": true,
+    "createdAt": "2026-12-03T07:50:00Z",
+    "type": "upi-refund",
+    "channel": "sms",
+    "phone": "+91-00000-10003",
+    "upiId": "refund.demo01@demo.invalid",
+    "message": "Your refund link expires soon. Approve the request to receive the money.",
+    "tactics": [
+      "urgency",
+      "link_in_message"
+    ],
+    "reportedBy": "demo-user-07",
+    "status": "unverified"
+  },
+  {
+    "id": "demo-rpt-008",
+    "isSynthetic": true,
+    "createdAt": "2026-12-03T13:00:00Z",
+    "type": "electricity",
+    "channel": "whatsapp",
+    "phone": "+91-00000-10001",
+    "upiId": "bill.demo02@demo.invalid",
+    "message": "Final notice: meter will be disconnected today. Pay bill now to avoid penalty.",
+    "tactics": [
+      "urgency",
+      "threat",
+      "reward"
+    ],
+    "reportedBy": "demo-user-08",
+    "status": "unverified"
+  },
+  {
+    "id": "demo-rpt-009",
+    "isSynthetic": true,
+    "createdAt": "2026-12-04T09:35:00Z",
+    "type": "job-task",
+    "channel": "sms",
+    "phone": "+91-00000-10002",
+    "upiId": "task.reward01@demo.invalid",
+    "message": "Your task slot expires in 10 minutes. Pay a refundable deposit to continue.",
+    "tactics": [
+      "urgency",
+      "reward"
+    ],
+    "reportedBy": "demo-user-09",
+    "status": "unverified"
+  },
+  {
+    "id": "demo-rpt-010",
+    "isSynthetic": true,
+    "createdAt": "2026-12-04T16:15:00Z",
+    "type": "digital-arrest",
+    "channel": "phone",
+    "phone": "+91-00000-10003",
+    "upiId": null,
+    "message": "Your identity is under investigation. Share the OTP to confirm your details.",
+    "tactics": [
+      "threat",
+      "otp_request"
+    ],
+    "reportedBy": "demo-user-10",
+    "status": "unverified"
+  },
+  {
+    "id": "demo-rpt-011",
+    "isSynthetic": true,
+    "createdAt": "2026-12-05T10:00:00Z",
+    "type": "upi-refund",
+    "channel": "qr",
+    "phone": null,
+    "upiId": "refund.demo01@demo.invalid",
+    "message": "SBI Refund: scan to claim ₹499. Payee name shown does not match an official bank merchant.",
+    "tactics": [
+      "reward",
+      "upi_name_mismatch",
+      "upi_random_vpa",
+      "upi_prefilled_amount"
+    ],
+    "reportedBy": "demo-user-11",
+    "status": "unverified"
+  },
+  {
+    "id": "demo-rpt-012",
+    "isSynthetic": true,
+    "createdAt": "2026-12-05T12:25:00Z",
+    "type": "kyc",
+    "channel": "sms",
+    "phone": "+91-00000-10001",
+    "upiId": null,
+    "message": "Your KYC is pending. Account access may be blocked unless you verify immediately.",
+    "tactics": [
+      "urgency",
+      "threat"
+    ],
+    "reportedBy": "demo-user-12",
+    "status": "unverified"
+  },
+  {
+    "id": "demo-rpt-013",
+    "isSynthetic": true,
+    "createdAt": "2026-12-06T08:40:00Z",
+    "type": "electricity",
+    "channel": "sms",
+    "phone": "+91-00000-10002",
+    "upiId": null,
+    "message": "Pay your pending electricity bill now or your connection will be terminated tonight.",
+    "tactics": [
+      "urgency",
+      "threat"
+    ],
+    "reportedBy": "demo-user-13",
+    "status": "unverified"
+  },
+  {
+    "id": "demo-rpt-014",
+    "isSynthetic": true,
+    "createdAt": "2026-12-06T15:55:00Z",
+    "type": "job-task",
+    "channel": "telegram",
+    "phone": "+91-00000-10003",
+    "upiId": "task.reward01@demo.invalid",
+    "message": "Guaranteed reward! Complete one more task and pay a small activation fee to withdraw earnings.",
+    "tactics": [
+      "reward",
+      "urgency"
+    ],
+    "reportedBy": "demo-user-14",
+    "status": "unverified"
+  },
+  {
+    "id": "demo-rpt-015",
+    "isSynthetic": true,
+    "createdAt": "2026-12-07T11:05:00Z",
+    "type": "upi-refund",
+    "channel": "whatsapp",
+    "phone": "+91-00000-10001",
+    "upiId": "bill.demo02@demo.invalid",
+    "message": "Refund approved. Enter your UPI PIN to receive the amount in your account.",
+    "tactics": [
+      "pin_to_receive",
+      "otp_request",
+      "reward"
+    ],
+    "reportedBy": "demo-user-15",
+    "status": "unverified"
+  }
+]
