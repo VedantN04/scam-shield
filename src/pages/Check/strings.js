@@ -212,6 +212,19 @@ const MORE = {
     calcTotal: 'Total',
     calcCapped: 'Capped at 100',
     calcScale: 'Low < 30 · Suspicious 30–60 · High > 60',
+    unmatchedBadge: 'Unknown pattern',
+    unmatchedTitle: 'We couldn’t match this to a known scam pattern',
+    unmatchedBody: 'Our checks are rule-based: they only recognise patterns we have written rules for. No match does not mean it is safe. New scams appear every day, and a rule-based check cannot judge something it has never seen.',
+    unmatchedSteps: [
+      'Do not share any OTP, PIN, password or card details, whoever asks.',
+      'Verify through official channels: the official app, website, or the number on your card or bill.',
+      'If money was lost, call 1930 and your bank right away.',
+    ],
+    reportToLearn: 'Report it so we can learn',
+    sendReview: 'Send for human review',
+    sentReview: 'Sent to the Defence board. A reviewer will look at it in the U.L.T.R.O.N. panel.',
+    openBoard: 'Open the Defence board',
+    sendFailed: 'Could not send it. Please try again.',
     calcNone: 'No rules fired, so the score is 0.',
   },
   hi: {
@@ -235,6 +248,19 @@ const MORE = {
     calcTotal: 'कुल',
     calcCapped: '100 पर सीमित',
     calcScale: 'कम < 30 · संदिग्ध 30–60 · उच्च > 60',
+    unmatchedBadge: 'अज्ञात पैटर्न',
+    unmatchedTitle: 'हम इसे किसी जाने-पहचाने स्कैम पैटर्न से नहीं मिला सके',
+    unmatchedBody: 'हमारी जाँच नियम-आधारित है: यह केवल उन्हीं पैटर्न को पहचानती है जिनके लिए नियम लिखे गए हैं। मेल न होने का मतलब सुरक्षित होना नहीं है। नए स्कैम रोज़ आते हैं, और नियम-आधारित जाँच अनदेखी चीज़ को परख नहीं सकती।',
+    unmatchedSteps: [
+      'कोई भी OTP, PIN, पासवर्ड या कार्ड की जानकारी किसी को न दें।',
+      'आधिकारिक माध्यम से पुष्टि करें: आधिकारिक ऐप, वेबसाइट, या कार्ड/बिल पर लिखा नंबर।',
+      'अगर पैसे गए हैं, तो तुरंत 1930 और अपने बैंक को कॉल करें।',
+    ],
+    reportToLearn: 'रिपोर्ट करें ताकि हम सीख सकें',
+    sendReview: 'इंसानी जाँच के लिए भेजें',
+    sentReview: 'डिफ़ेंस बोर्ड पर भेज दिया गया। समीक्षक इसे U.L.T.R.O.N. पैनल में देखेंगे।',
+    openBoard: 'डिफ़ेंस बोर्ड खोलें',
+    sendFailed: 'भेजा नहीं जा सका। फिर कोशिश करें।',
     calcNone: 'कोई नियम लागू नहीं हुआ, इसलिए स्कोर 0 है।',
   },
   mr: {
@@ -258,8 +284,67 @@ const MORE = {
     calcTotal: 'एकूण',
     calcCapped: '100 वर मर्यादित',
     calcScale: 'कमी < 30 · संशयास्पद 30–60 · जास्त > 60',
+    unmatchedBadge: 'अज्ञात पॅटर्न',
+    unmatchedTitle: 'हे कोणत्याही ओळखीच्या फसवणूक पॅटर्नशी जुळले नाही',
+    unmatchedBody: 'आमची तपासणी नियमांवर आधारित आहे: ज्यांच्यासाठी नियम लिहिले आहेत तेच पॅटर्न ती ओळखते. न जुळणे म्हणजे सुरक्षित असणे नव्हे. नवीन फसवणुकी रोज येतात, आणि नियमांवर आधारित तपासणी कधी न पाहिलेल्या गोष्टीचा निर्णय देऊ शकत नाही.',
+    unmatchedSteps: [
+      'कोणीही विचारले तरी OTP, PIN, पासवर्ड किंवा कार्डची माहिती देऊ नका.',
+      'अधिकृत मार्गाने खात्री करा: अधिकृत ॲप, वेबसाइट किंवा कार्ड/बिलावरील नंबर.',
+      'पैसे गेले असतील तर लगेच 1930 आणि तुमच्या बँकेला कॉल करा.',
+    ],
+    reportToLearn: 'तक्रार करा म्हणजे आम्ही शिकू',
+    sendReview: 'मानवी तपासणीसाठी पाठवा',
+    sentReview: 'डिफेन्स बोर्डवर पाठवले. परीक्षक ते U.L.T.R.O.N. पॅनलमध्ये पाहतील.',
+    openBoard: 'डिफेन्स बोर्ड उघडा',
+    sendFailed: 'पाठवता आले नाही. पुन्हा प्रयत्न करा.',
     calcNone: 'कोणताही नियम लागू झाला नाही, म्हणून स्कोअर 0 आहे.',
   },
+}
+
+// Type-specific "What to do" (overrides the generic high/medium list when the scam type is known).
+const TYPE_ADVICE = {
+  device_security: {
+    en: [
+      'Disconnect the device from the internet (turn off Wi-Fi and mobile data).',
+      'Uninstall any remote-access app: AnyDesk, TeamViewer, QuickSupport or similar.',
+      'Run a trusted antivirus scan from the official app store.',
+      'From a different, safe device, change your passwords and your UPI PIN.',
+      'Call your bank to block cards / UPI and check recent transactions.',
+      'If money was lost, call 1930 now and report at cybercrime.gov.in.',
+    ],
+    hi: [
+      'डिवाइस को इंटरनेट से हटा दें (Wi-Fi और मोबाइल डेटा बंद करें)।',
+      'कोई भी रिमोट एक्सेस ऐप हटाएँ: AnyDesk, TeamViewer, QuickSupport या ऐसे ऐप।',
+      'आधिकारिक ऐप स्टोर से भरोसेमंद एंटीवायरस से स्कैन करें।',
+      'किसी दूसरे सुरक्षित डिवाइस से अपने पासवर्ड और UPI PIN बदलें।',
+      'बैंक को कॉल करके कार्ड / UPI ब्लॉक कराएँ और हाल के लेन-देन जाँचें।',
+      'अगर पैसे गए हैं, तो अभी 1930 पर कॉल करें और cybercrime.gov.in पर रिपोर्ट करें।',
+    ],
+    mr: [
+      'डिव्हाइस इंटरनेटवरून काढा (Wi-Fi आणि मोबाईल डेटा बंद करा).',
+      'कोणतेही रिमोट ॲक्सेस ॲप काढून टाका: AnyDesk, TeamViewer, QuickSupport किंवा तत्सम.',
+      'अधिकृत ॲप स्टोअरमधील विश्वासार्ह अँटीव्हायरसने स्कॅन करा.',
+      'दुसऱ्या सुरक्षित डिव्हाइसवरून तुमचे पासवर्ड आणि UPI PIN बदला.',
+      'बँकेला कॉल करून कार्ड / UPI ब्लॉक करा आणि अलीकडील व्यवहार तपासा.',
+      'पैसे गेले असतील तर आत्ताच 1930 वर कॉल करा आणि cybercrime.gov.in वर तक्रार करा.',
+    ],
+  },
+  sextortion: {
+    en: ['Stop replying and do not pay: paying never ends the threats.', 'Take screenshots of the chats, profile and payment requests.', 'Block the account and report it on the platform.', 'Report at cybercrime.gov.in or call 1930. You are not at fault.'],
+    hi: ['जवाब देना बंद करें और पैसे न दें: पैसे देने से धमकियाँ नहीं रुकतीं।', 'चैट, प्रोफ़ाइल और पैसे की माँग के स्क्रीनशॉट लें।', 'अकाउंट ब्लॉक करें और प्लेटफ़ॉर्म पर रिपोर्ट करें।', 'cybercrime.gov.in पर रिपोर्ट करें या 1930 पर कॉल करें। आपकी गलती नहीं है।'],
+    mr: ['उत्तर देणे थांबवा आणि पैसे देऊ नका: पैसे दिल्याने धमक्या थांबत नाहीत.', 'चॅट, प्रोफाइल आणि पैशांच्या मागणीचे स्क्रीनशॉट घ्या.', 'अकाउंट ब्लॉक करा आणि प्लॅटफॉर्मवर तक्रार करा.', 'cybercrime.gov.in वर तक्रार करा किंवा 1930 वर कॉल करा. तुमची चूक नाही.'],
+  },
+  loan_app: {
+    en: ['Do not pay extra “penalties” to the app or agents.', 'Save the threatening messages and call recordings.', 'Uninstall the app and revoke its contacts / photos permissions.', 'Report at cybercrime.gov.in or call 1930; tell your contacts to ignore messages.'],
+    hi: ['ऐप या एजेंट को अतिरिक्त “जुर्माना” न दें।', 'धमकी वाले मैसेज और कॉल रिकॉर्डिंग सेव करें।', 'ऐप हटाएँ और उसकी कॉन्टैक्ट / फ़ोटो अनुमति वापस लें।', 'cybercrime.gov.in पर रिपोर्ट करें या 1930 पर कॉल करें; अपने कॉन्टैक्ट्स को मैसेज अनदेखा करने को कहें।'],
+    mr: ['ॲप किंवा एजंटला जास्तीचा “दंड” देऊ नका.', 'धमकीचे मेसेज आणि कॉल रेकॉर्डिंग जतन करा.', 'ॲप काढून टाका आणि त्याची संपर्क / फोटो परवानगी काढा.', 'cybercrime.gov.in वर तक्रार करा किंवा 1930 वर कॉल करा; तुमच्या संपर्कांना मेसेज दुर्लक्षित करायला सांगा.'],
+  },
+}
+
+/** Type-specific advice list, or null. Accepts engine (device_security) or shared (device-security) ids. */
+export const typeAdvice = (type, lang = 'en') => {
+  const entry = type && TYPE_ADVICE[String(type).replace(/-/g, '_')]
+  return entry ? entry[lang] ?? entry.en : null
 }
 
 /** s('key', lang) — page string with English fallback (arrays allowed). */

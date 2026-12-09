@@ -1,6 +1,7 @@
 import phrases from '../data/phrases.js';
 import { makeFlag } from './flags.js';
 import { ADVANCE_FEE, PIN_TO_RECEIVE, TACTIC_KEYWORDS, TASK_BAIT, TASK_SUPPORT, TYPE_KEYWORDS } from './keywords.js';
+import { EXTRA_RULES } from './extraRules.js';
 import { checkUrl } from './url.js';
 import { findAll, keywordRegex, mergeSpans, tokenize, wordsMatch } from './util.js';
 
@@ -36,6 +37,7 @@ const KW_RE = Object.fromEntries(Object.entries(TACTIC_KEYWORDS).map(([k, v]) =>
 const ADVANCE_FEE_RE = keywordRegex(ADVANCE_FEE)
 const TASK_BAIT_RE = keywordRegex(TASK_BAIT)
 const TASK_SUPPORT_RE = keywordRegex(TASK_SUPPORT)
+const EXTRA_RE = EXTRA_RULES.map((r) => ({ ...r, re: keywordRegex(r.keywords) }));
 const TYPE_RE = Object.fromEntries(Object.entries(TYPE_KEYWORDS).map(([k, v]) => [k, keywordRegex(v)]));
 
 /**
@@ -147,6 +149,16 @@ export function checkText(text, { lang = 'en' } = {}) {
     flags.push(makeFlag('task_bait', { lang, matches: merged, weight, detail: `${merged.length} easy-money signal${merged.length > 1 ? 's' : ''}: ${merged.map((m) => `“${m.text}”`).join(', ')}` }));
   }
 
+  // Wider coverage: device security, remote access, money lost, customer care, loans, sextortion, investment, lottery, delivery, Aadhaar/PAN.
+  const extraBoost = {};
+  for (const r of EXTRA_RE) {
+    const hits = findAll(masked, r.re);
+    if (!hits.length) continue;
+    const merged = mergeSpans(hits, text);
+    flags.push(makeFlag(r.id, { lang, matches: merged }));
+    if (r.type) extraBoost[r.type] = (extraBoost[r.type] || 0) + 3 * merged.length;
+  }
+
   const urlResults = [];
   if (links.length) {
     flags.push(makeFlag('link_in_message', { lang, matches: links.map((l) => ({ ...l })) }));
@@ -163,6 +175,7 @@ export function checkText(text, { lang = 'en' } = {}) {
 
   const { scores } = scoreScamTypes(masked, phraseHits);
   scores.job_task += 3 * (feeSpans.length + baitSpans.length); // job rules are strong evidence for job_task
+  for (const [t, v] of Object.entries(extraBoost)) scores[t] = (scores[t] || 0) + v; // so do the rules above
   const [topType, topScore] = Object.entries(scores).sort((x, y) => y[1] - x[1])[0];
   const type = topScore > 0 ? topType : null;
   return {

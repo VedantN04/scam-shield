@@ -149,6 +149,15 @@ describe('board actions (store.js)', () => {
     store.setRole('reviewer')
   })
 
+  it('"Send for human review" puts an unmatched input in ULTRON as inconclusive, even for a normal user', () => {
+    store.setRole('user')
+    const sent = actions.sendForHumanReview('The library opens at nine and the garden behind it has new benches.')
+    const saved = store.getReviews().find((i) => i.id === sent.id)
+    expect(saved.review.status).toBe('inconclusive')
+    expect(panelOf(saved)).toBe('ultron')
+    expect(saved.automated).toMatchObject({ score: 0, flags: [] })
+  })
+
   it('seeds 8 samples covering scams, a false positive, an inconclusive, a safe one and a miss', () => {
     actions.ensureReviewsSeeded()
     const items = store.getReviews()

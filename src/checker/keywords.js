@@ -1,3 +1,4 @@
+import { EXTRA_TYPE_KEYWORDS } from './extraRules.js';
 // Core keyword patterns that back up the sentence-level phrases in src/data/phrases.js.
 // Latin entries cover English + Hinglish. "re:" prefix = raw regex.
 
@@ -91,4 +92,5 @@ export const TYPE_KEYWORDS = {
   digital_arrest: ['police', 'cbi', 'customs', 'narcotics', 'court', 'investigation', 'parcel', 'drugs', 'video call', 'ed', 'trai', 'money laundering', 'पुलिस', 'जांच', 'पोलीस', 'तपास'],
   job_task: ['task', 'tasks', 'job', 'earn', 'earnings', 'salary', 'part time', 'part-time', 'work from home', 'like posts', 'liking', 'youtube', 'telegram', 'deposit', 'income', 'commission', 'नौकरी', 'कमाई', 'टास्क'],
   upi_refund: ['upi', 'refund', 'qr', 'scan', 'collect request', 'cashback', 'gpay', 'phonepe', 'paytm', 'यूपीआई', 'रिफंड', 'परतावा'],
+  ...EXTRA_TYPE_KEYWORDS,
 };

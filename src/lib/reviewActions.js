@@ -63,9 +63,9 @@ export const SEED_SAMPLES = [
     note: 'Classic task scam: pay-to-unlock after small early payouts. Matches an existing report.',
   },
   {
-    value: 'Hello sir, this is from your bank support team. Please install AnyDesk so we can fix the problem in your account.',
+    value: "Hi Mom, this is my new number, my old phone broke. Can you transfer 8,000 to my friend's account for college fees? Will explain later.",
     status: 'neutralised', ago: 3.5,
-    note: 'Remote-access scam. No rule fired: the engine has no rule for screen-sharing apps — a real miss.',
+    note: '"Hi Mum / new number" impersonation. No rule fired: nothing in the text is a known scam keyword, so only a human could catch it — a real miss.',
   },
 ]
 
@@ -101,6 +101,20 @@ export function runAutomatedScan(value, { source = 'check', ref } = {}) {
   const at = new Date().toISOString()
   const { automated, kind } = scanContent(text, { at })
   return addReviewItem(createItem({ id: newReviewId(), source, ref, content: { kind, value: text }, automated, at }))
+}
+
+/**
+ * "Send for human review" from the Check page: scans the content and files it straight into ULTRON as
+ * inconclusive (the rules couldn't match it). Anyone can do this; only reviewers can resolve it.
+ */
+export function sendForHumanReview(value, { by = 'User', note = 'No rule matched — sent for human review' } = {}) {
+  ensureReviewsSeeded()
+  const text = String(value ?? '').trim()
+  if (!text) throw new Error('Nothing to send')
+  const at = new Date().toISOString()
+  const { automated, kind } = scanContent(text, { at })
+  const item = createItem({ id: newReviewId(), source: 'check', content: { kind, value: text }, automated, at })
+  return addReviewItem(applyReview(item, { status: 'inconclusive', note, reviewer: by, at }))
 }
 
 const assertReviewer = () => {

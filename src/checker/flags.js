@@ -1,3 +1,4 @@
+import { EXTRA_RULE_TEXT, EXTRA_RULE_WEIGHTS } from './extraRules.js';
 import ruleText from '../data/ruleText.js';
 
 /** Points per rule. Score = sum of fired rules, capped at 100. Tune here. */
@@ -33,6 +34,7 @@ export const WEIGHTS = {
   phone_foreign_code: 30,
   phone_telemarketing: 10,
   phone_invalid: 20,
+  ...EXTRA_RULE_WEIGHTS, // src/checker/extraRules.js
 };
 
 /**
@@ -84,7 +86,7 @@ const EXTRA_TEXT = {
 
 /** Localized { label, explanation }: ruleText.js first, then EXTRA_TEXT; falls back to English. */
 export function ruleLabel(id, lang = 'en') {
-  const entry = ruleText[id] || EXTRA_TEXT[id];
+  const entry = ruleText[id] || EXTRA_TEXT[id] || EXTRA_RULE_TEXT[id];
   return (entry && (entry[lang] || entry.en)) || { label: id, explanation: '' };
 }
 

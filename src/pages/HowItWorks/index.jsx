@@ -81,9 +81,9 @@ const FEATURES = [
   {
     icon: BookOpen,
     name: 'Learn & quiz',
-    what: 'Five short lessons with quizzes on the scams Indians see most.',
+    what: 'Six short lessons with quizzes on the scams Indians see most.',
     how: [
-      '5 modules × 4 questions: KYC, electricity bills, digital arrest, fake jobs / tasks and UPI refunds.',
+      '6 modules × 4 questions: KYC, electricity bills, digital arrest, fake jobs / tasks, UPI refunds and hacked phones / remote access.',
       'Quiz attempts are saved locally; /learn shows completion and best scores.',
       'Lessons use the same scam-type ids as the checker and reports, so what you learn matches what the checker flags.',
     ],

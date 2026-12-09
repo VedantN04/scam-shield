@@ -62,6 +62,7 @@ export function useThreatLevel(level) {
 /** Checker result → threat level, consistent with the result's own risk label. */
 export function levelFromResult(result) {
   if (!result) return null
+  if (result.matched === false) return 1 // unknown pattern: never show the green "safe" tint
   if (result.risk === 'high') return result.score >= 75 ? 3 : 2
   if (result.risk === 'medium') return result.score >= 50 ? 2 : 1
   return 0

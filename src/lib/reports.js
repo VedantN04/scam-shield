@@ -15,6 +15,13 @@ export const SCAM_TYPES = [
   { id: 'job-task', name: 'Fake Job / Task Scam', labels: { en: 'Fake Job / Task Scam', hi: 'नकली नौकरी / टास्क धोखाधड़ी', mr: 'बनावट नोकरी / टास्क फसवणूक' } },
   { id: 'upi-refund', name: 'UPI Refund / Payment Scam', labels: { en: 'UPI Refund / Payment Scam', hi: 'UPI रिफंड / भुगतान धोखाधड़ी', mr: 'UPI परतावा / पेमेंट फसवणूक' } },
   { id: 'phishing', name: 'Phishing / Fake Link Scam', labels: { en: 'Phishing / Fake Link Scam', hi: 'फ़िशिंग / नकली लिंक धोखाधड़ी', mr: 'फिशिंग / बनावट लिंक फसवणूक' } },
+  { id: 'device-security', name: 'Device / Account Hacked', labels: { en: 'Device / Account Hacked', hi: 'डिवाइस / खाता हैक', mr: 'डिव्हाइस / खाते हॅक' } },
+  { id: 'customer-care', name: 'Fake Customer Care Scam', labels: { en: 'Fake Customer Care Scam', hi: 'नकली कस्टमर केयर धोखाधड़ी', mr: 'बनावट कस्टमर केअर फसवणूक' } },
+  { id: 'loan-app', name: 'Loan App Harassment', labels: { en: 'Loan App Harassment', hi: 'लोन ऐप उत्पीड़न', mr: 'लोन ॲप छळ' } },
+  { id: 'sextortion', name: 'Sextortion / Blackmail', labels: { en: 'Sextortion / Blackmail', hi: 'सेक्सटॉर्शन / ब्लैकमेल', mr: 'सेक्सटॉर्शन / ब्लॅकमेल' } },
+  { id: 'investment', name: 'Investment / Crypto Doubling Scam', labels: { en: 'Investment / Crypto Doubling Scam', hi: 'निवेश / क्रिप्टो डबलिंग धोखाधड़ी', mr: 'गुंतवणूक / क्रिप्टो दुप्पट फसवणूक' } },
+  { id: 'lottery', name: 'Lottery / Prize Scam', labels: { en: 'Lottery / Prize Scam', hi: 'लॉटरी / इनाम धोखाधड़ी', mr: 'लॉटरी / बक्षीस फसवणूक' } },
+  { id: 'delivery', name: 'Fake Delivery Fee Scam', labels: { en: 'Fake Delivery Fee Scam', hi: 'नकली डिलीवरी शुल्क धोखाधड़ी', mr: 'बनावट डिलिव्हरी शुल्क फसवणूक' } },
 ]
 
 /** 'job_task' / 'Job-Task' -> 'job-task' (shared id). */

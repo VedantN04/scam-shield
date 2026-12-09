@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { segmentText } from '../../checker/index.js'
 import { Card, RiskBadge } from '../../layout/ui.jsx'
-import { s, scamTypeLabel } from './strings.js'
+import { sendForHumanReview } from '../../lib/reviewActions.js'
+import { s, scamTypeLabel, typeAdvice } from './strings.js'
 
 const RISK_COLOR = { high: 'var(--color-risk-high)', medium: 'var(--color-risk-medium)', low: 'var(--color-risk-low)' }
 const RISK_PANEL = {
@@ -232,12 +233,82 @@ function ScoreBreakdown({ result, lang }) {
 /**
  * @param {{ result: object, lang: string, isBlocked: boolean, onBlock: () => void, onReport: () => void }} props
  */
-export default function Result({ result, lang, isBlocked, onBlock, onReport }) {
+/** No rule matched: say so plainly, explain the limit, give general steps and two ways forward. Never "safe". */
+function Unmatched({ result, lang, onReport }) {
+  const [sent, setSent] = useState(null) // null | 'ok' | 'error'
+  const send = () => {
+    try {
+      sendForHumanReview(result.input)
+      setSent('ok')
+    } catch {
+      setSent('error')
+    }
+  }
+  return (
+    <div className="space-y-4" aria-live="polite">
+      <section className="flex flex-col gap-5 rounded-2xl bg-amber-50 p-5 ring-1 ring-amber-200 sm:flex-row sm:items-start">
+        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-4 border-warning text-3xl font-extrabold text-warning" aria-hidden="true">?</span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <RiskBadge risk="medium">{s('unmatchedBadge', lang)}</RiskBadge>
+            <span className="text-xs font-medium text-navy-500">
+              {s('detected', lang)}: {s(`type_${result.type}`, lang)}
+            </span>
+          </div>
+          <p className="mt-2 text-xl font-bold text-navy-900">{s('unmatchedTitle', lang)}</p>
+          <p className="mt-1 text-navy-600">{s('unmatchedBody', lang)}</p>
+        </div>
+      </section>
+
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <Card>
+          <h3 className="mb-2 font-semibold text-navy-900">{s('whatToDo', lang)}</h3>
+          <ul className="space-y-2 text-navy-700">
+            {s('unmatchedSteps', lang).map((line) => (
+              <li key={line} className="flex gap-2">
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-navy-700" aria-hidden="true" />
+                {line}
+              </li>
+            ))}
+          </ul>
+        </Card>
+        <aside className="flex flex-col gap-2">
+          <button type="button" onClick={onReport} className="rounded-full bg-navy-900 px-4 py-2.5 font-semibold text-white transition hover:bg-navy-800">
+            {s('reportToLearn', lang)}
+          </button>
+          <button
+            type="button"
+            onClick={send}
+            disabled={sent === 'ok'}
+            className="rounded-full bg-white px-4 py-2.5 font-semibold text-navy-900 ring-1 ring-navy-200 transition hover:bg-navy-50 disabled:cursor-default disabled:opacity-60"
+          >
+            {sent === 'ok' ? `✓ ${s('sendReview', lang)}` : s('sendReview', lang)}
+          </button>
+          {sent === 'ok' && (
+            <p className="text-sm text-navy-700">
+              {s('sentReview', lang)}{' '}
+              <Link to="/defence" className="font-semibold underline underline-offset-2">{s('openBoard', lang)}</Link>
+            </p>
+          )}
+          {sent === 'error' && <p className="text-sm text-risk-high">{s('sendFailed', lang)}</p>}
+          <p className="mt-2 text-xs text-navy-500">{s('disclaimer', lang)}</p>
+        </aside>
+      </div>
+    </div>
+  )
+}
+
+export default function Result(props) {
+  if (props.result.matched === false) return <Unmatched {...props} />
+  return <Matched {...props} />
+}
+
+function Matched({ result, lang, isBlocked, onBlock, onReport }) {
   const [active, setActive] = useState(null)
   const flagsById = Object.fromEntries(result.flags.map((f) => [f.id, f]))
   const { risk } = result
   const typeLabel = scamTypeLabel(result.scamType, lang)
-  const todo = risk === 'high' ? s('do_high', lang) : risk === 'medium' ? s('do_medium', lang) : null
+  const todo = typeAdvice(result.scamType, lang) || (risk === 'high' ? s('do_high', lang) : risk === 'medium' ? s('do_medium', lang) : null)
 
   return (
     <div className="space-y-4" aria-live="polite">

@@ -1,4 +1,4 @@
-/* Five awareness lessons with quiz content. All sample messages are fictional. */
+/* Six awareness lessons with quiz content. All sample messages are fictional. */
 export const modules = [
   {
     "id": "kyc",
@@ -322,6 +322,72 @@ export const modules = [
         ],
         "answerIndex": 1,
         "explanation": "Report the transaction immediately to your bank/payment provider. In India, call 1930 promptly and use cybercrime.gov.in."
+      }
+    ]
+  },
+  {
+    "id": "device-security",
+    "title": "Hacked Phones & Remote-Access Scams",
+    "titleHi": "हैक हुआ फ़ोन और रिमोट एक्सेस धोखाधड़ी",
+    "titleMr": "हॅक झालेला फोन आणि रिमोट ॲक्सेस फसवणूक",
+    "howItWorks": "A caller posing as bank, telecom or tech support asks you to install a screen-sharing app such as AnyDesk, TeamViewer or QuickSupport, or a malicious APK. Once installed, they can see your OTPs and control banking apps. Other signs of compromise are logins you don't recognise, passwords changing on their own, OTPs you never asked for, or a SIM that suddenly stops working.",
+    "exampleMessage": "DEMO: Sir, your account shows a suspicious transaction. Please install AnyDesk from the Play Store and tell me the 9-digit code so our technician can secure your phone.",
+    "redFlags": [
+      "Anyone asking you to install AnyDesk, TeamViewer, QuickSupport or an APK file.",
+      "OTPs arriving that you did not request.",
+      "Unknown logins, or passwords changed without you.",
+      "Money deducted without you making a payment, or your SIM suddenly losing network."
+    ],
+    "whatToDo": [
+      "Disconnect from the internet (Wi-Fi and mobile data off).",
+      "Uninstall any remote-access app and run a trusted antivirus.",
+      "Change passwords and your UPI PIN from a different, safe device.",
+      "Call your bank to block cards / UPI, and call 1930 if money was lost."
+    ],
+    "questions": [
+      {
+        "question": "A \"bank technician\" asks you to install AnyDesk to fix your account. What should you do?",
+        "options": [
+          "Install it and share the code",
+          "Install it but don't open banking apps",
+          "Refuse and hang up; call the bank on the number on your card",
+          "Ask them to email the steps"
+        ],
+        "answerIndex": 2,
+        "explanation": "Remote-access apps let a stranger see and control your phone, including OTPs. Banks never ask you to install them."
+      },
+      {
+        "question": "You get several OTPs you never asked for. What does it most likely mean?",
+        "options": [
+          "The bank is testing your phone",
+          "Someone is trying to log in or pay using your details",
+          "Nothing, OTPs expire anyway",
+          "You won a reward"
+        ],
+        "answerIndex": 1,
+        "explanation": "Unrequested OTPs mean someone is attempting a login or payment. Don't share them, and change your passwords."
+      },
+      {
+        "question": "You think your phone is hacked and money was deducted. What is the right first step?",
+        "options": [
+          "Wait a day to see if it is refunded",
+          "Reply to the scammer",
+          "Disconnect the phone, call your bank and call 1930",
+          "Post about it on social media"
+        ],
+        "answerIndex": 2,
+        "explanation": "Speed matters. Cut the attacker off, freeze cards / UPI through the bank, and report to 1930 within the first hour if possible."
+      },
+      {
+        "question": "Where should you change your passwords and UPI PIN after a suspected hack?",
+        "options": [
+          "On the same hacked phone, right away",
+          "From a different, safe device",
+          "Through a link the caller sends",
+          "There's no need to change them"
+        ],
+        "answerIndex": 1,
+        "explanation": "A compromised device may still be watched. Use a clean device, then clean or reset the affected one."
       }
     ]
   }

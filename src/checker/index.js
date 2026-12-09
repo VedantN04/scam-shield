@@ -19,7 +19,8 @@ function finalize(type, input, { flags, scamType = null, parsed = null, similarR
     flags.flatMap((f) => f.matches.map((m) => ({ ...m, flagIds: [f.id] }))),
     input,
   );
-  return { type, input, score, risk: riskOf(score), scamType, flags, highlights, similarReports, parsed };
+  // matched=false: no rule fired. The UI must show "couldn't match a known pattern", never "safe".
+  return { type, input, score, risk: riskOf(score), matched: flags.length > 0, scamType, flags, highlights, similarReports, parsed };
 }
 
 function runText(value, lang, reports) {
