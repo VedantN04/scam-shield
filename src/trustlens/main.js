@@ -14,6 +14,7 @@ import {
 } from '../lib/reviewActions.js'
 import { getReviews } from '../store.js'
 import { analyseTL, reportFromTL, reportToTL } from './bridge.js'
+import { readQrFromFile } from '../lib/qrImage.js'
 import { normScamId } from '../lib/reports.js'
 
 const typeOf = (value) => {
@@ -42,6 +43,12 @@ window.TLB = {
   },
 
   setRole,
+
+  /** QR codes, decoded on this device with jsQR (src/checker/qr.js). Each returns the text, or null if no QR. */
+  qr: {
+    fromFile: (file) => readQrFromFile(file),
+    fromUrl: async (src) => readQrFromFile(await (await fetch(src)).blob()),
+  },
 
   /** J.A.R.V.I.S. vs U.L.T.R.O.N. review board (src/lib/review.js + reviewActions.js). */
   board: {

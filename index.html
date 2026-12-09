@@ -101,6 +101,9 @@ body[data-lv="0"]{--rl:#15803D}body[data-lv="1"]{--rl:#DC2626}body[data-lv="2"]{
 /* 1. Theme toggle + threat pill always visible: the nav wraps instead of scrolling them off-screen */
 nav{flex-wrap:wrap;overflow-x:visible;row-gap:6px}
 #tl{margin-left:auto}#th{flex-shrink:0;font-size:18px;line-height:1;padding:8px 12px}
+/* keep the whole bar on one line on laptop screens (12 links + pill + toggle) */
+@media (max-width:1440px){nav a{padding:6px 7px}#tl{font-size:15px;padding:7px 14px}}
+@media (max-width:1180px){nav a{padding:5px 5px;font-size:15px}nav b{font-size:16px}}
 /* 2. Grid lines clearly visible in light, dark and on the red screen */
 :root{--gl:rgba(90,100,118,.30)}:root[data-theme="dark"]{--gl:rgba(205,212,224,.20)}
 :root:not([data-theme="dark"]) body[data-lv="3"]{--gl:rgba(255,255,255,.26)}
@@ -122,7 +125,7 @@ mark.sev-low{background:rgba(34,197,94,.30);box-shadow:inset 0 -2px #16A34A}
 .sevchip{display:inline-block;margin:3px;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:600;color:#fff}
 .sevchip.sev-high{background:#DC2626}.sevchip.sev-medium{background:#D97706}.sevchip.sev-low{background:#16A34A}
 </style></head><body>
-<nav aria-label="Main"><b>◈ TrustLens</b><a href="#">Home</a><a href="#check">Check</a><a href="#report">Report</a><a href="#track">Track</a><a href="#learn">Learn</a><a href="#quiz">Quiz</a><a href="#radar">Radar</a><a href="#defence">Defence</a><a href="#assistant">Assistant</a><a href="#dashboard">Current time data</a><a href="#help">Help</a><span id="tl" role="status">Threat: idle</span><button id="th" aria-label="Toggle theme">◐</button></nav>
+<nav aria-label="Main"><b>◈ TrustLens</b><a href="#">Home</a><a href="#check">Check</a><a href="#qr">Scan QR</a><a href="#report">Report</a><a href="#track">Track</a><a href="#learn">Learn</a><a href="#quiz">Quiz</a><a href="#radar">Radar</a><a href="#defence">Defence</a><a href="#assistant">Assistant</a><a href="#dashboard">Current time data</a><a href="#help">Help</a><span id="tl" role="status">Threat: idle</span><button id="th" aria-label="Toggle theme">◐</button></nav>
 <main id="app"></main>
 <footer class="mu" style="text-align:center;padding:20px 14px">This is a basic rule-based check. It cannot guarantee that a link or message is safe or unsafe. When in doubt, contact the sender through an official channel.<br>Demo app with fictional data. <button onclick="resetAll()" style="font-size:12px;padding:2px 8px;margin-top:8px">Reset demo data</button></footer>
 <!-- Front end: Anaisha's TrustLens UI (public/trustlens/app.js). Backend: src/checker, store.js, src/lib via src/trustlens/main.js -->
