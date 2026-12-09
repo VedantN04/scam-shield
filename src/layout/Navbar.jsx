@@ -13,6 +13,7 @@ const NAV = [
   { to: '/my-reports', key: 'myReports' },
   { to: '/alerts', key: 'alerts' },
   { to: '/learn', key: 'learn' },
+  { to: '/defence', key: 'defence' }, // Phase 2: J.A.R.V.I.S. vs U.L.T.R.O.N. review board
   { to: '/how-it-works', key: 'howItWorks' },
   { to: '/admin', key: 'admin', reviewerOnly: true },
 ]
