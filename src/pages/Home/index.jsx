@@ -2,6 +2,7 @@
 // then quick links, counters, readiness, live activity, reports by category and scam of the week.
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { MessageSquareText, Phone, QrCode } from 'lucide-react'
 import { getBlocked, getReports } from '../../store.js'
 import { useAttempts, useLang, useReports } from '../../hooks/useStore.js'
 import { THREAT_COLORS, levelFromResult, useThreatLevel } from '../../layout/theme.js'
@@ -9,6 +10,7 @@ import { getScamName, scamTypeOf } from '../../lib/reports.js'
 import modules from '../../data/modules.js'
 import { bestByModule, quizAttempts } from '../Learn/quizStats.js'
 import { h } from './strings.js'
+import { t } from '../../layout/i18n.js'
 
 const btnPrimary =
   'inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 font-semibold text-on-primary transition hover:brightness-110 disabled:opacity-50'
@@ -211,7 +213,13 @@ export default function Home() {
     [attempts.filter((a) => a.type === 'check').length, 'statChecks'],
     [quizAttempts(attempts).length, 'statQuizzes'],
   ]
-  const links = ['/check', '/report', '/learn']
+  const links = ['/report', '/learn']
+  // The three Check tabs, each shown as its own feature (same labels as the navbar).
+  const checkFeatures = [
+    { key: 'checkMessage', to: '/check?tab=message', icon: MessageSquareText },
+    { key: 'checkQr', to: '/check?tab=qr', icon: QrCode },
+    { key: 'checkPhone', to: '/check?tab=phone', icon: Phone },
+  ]
 
   return (
     <div className="mx-auto max-w-[920px]">
@@ -224,6 +232,18 @@ export default function Home() {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
+        {checkFeatures.map(({ key, to, icon: Icon }, i) => (
+          <Link key={key} to={to} className="card block">
+            <b className="inline-flex items-center gap-1.5">
+              <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+              {`0${i + 1} · ${t(key, lang)}`}
+            </b>
+            <br />
+            <span className="text-sm text-muted">{t(`${key}Desc`, lang)}</span>
+          </Link>
+        ))}
+      </div>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {h('cards', lang).map(([title, body], i) => (
           <Link key={title} to={links[i]} className="card block">
             <b>{title}</b>

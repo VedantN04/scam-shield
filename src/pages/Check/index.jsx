@@ -14,6 +14,8 @@ import { SAMPLES } from './samples.js'
 import { s } from './strings.js'
 
 const TAB_ICON = { message: MessageSquareText, qr: QrCode, phone: Phone }
+// Each tab is presented as its own feature: navbar label + one-line description (src/layout/i18n.js).
+const TAB_KEY = { message: 'checkMessage', qr: 'checkQr', phone: 'checkPhone' }
 const digits10 = (n) => String(n ?? '').replace(/\D/g, '').slice(-10)
 
 // Engine scam types use underscores (job_task); the app's shared ids (src/lib/reports.js) use hyphens (job-task).
@@ -152,9 +154,19 @@ export default function Check() {
     </div>
   )
 
+  const HeaderIcon = TAB_ICON[tab]
+
   return (
     <div className="space-y-6">
-      <PageHeader title={t('check', lang)} subtitle={s('subtitle', lang)} />
+      <PageHeader
+        title={
+          <span className="inline-flex items-center gap-3">
+            <HeaderIcon className="h-8 w-8 shrink-0 text-primary" aria-hidden="true" />
+            {t(TAB_KEY[tab], lang)}
+          </span>
+        }
+        subtitle={t(`${TAB_KEY[tab]}Desc`, lang)}
+      />
 
       <Card className="space-y-4 p-0!">
         {/* Tabs */}
@@ -176,7 +188,7 @@ export default function Check() {
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
-                <span className="truncate">{s(`tab_${tb}`, lang)}</span>
+                <span className="truncate">{t(TAB_KEY[tb], lang)}</span>
                 {active && <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-scan" aria-hidden="true" />}
               </button>
             )

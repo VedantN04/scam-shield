@@ -10,10 +10,10 @@ const S = {
     noSecrets: 'Never paste real OTPs, PINs or passwords.',
     analyse: 'Analyse',
     chips: ['Runs 100% in your browser', 'No AI, no tracking', 'Every verdict is explainable'],
+    // 01–03 are the three Check features (labels from src/layout/i18n.js); these are 04–05.
     cards: [
-      ['01 · Check', 'Rule-based analysis with reasons.'],
-      ['02 · Report', 'Get a reference ID and track it.'],
-      ['03 · Learn', 'Modules and a friendly quiz.'],
+      ['04 · Report', 'Get a reference ID and track it.'],
+      ['05 · Learn', 'Modules and a friendly quiz.'],
     ],
     statReports: 'reports submitted',
     statChecks: 'checks run',
@@ -55,9 +55,8 @@ const S = {
     analyse: 'जाँचें',
     chips: ['पूरी तरह आपके ब्राउज़र में चलता है', 'कोई AI नहीं, कोई ट्रैकिंग नहीं', 'हर फ़ैसले का कारण दिखता है'],
     cards: [
-      ['01 · जाँचें', 'कारणों के साथ नियम-आधारित जाँच।'],
-      ['02 · रिपोर्ट', 'रेफ़रेंस ID पाएँ और ट्रैक करें।'],
-      ['03 · सीखें', 'मॉड्यूल और एक आसान क्विज़।'],
+      ['04 · रिपोर्ट', 'रेफ़रेंस ID पाएँ और ट्रैक करें।'],
+      ['05 · सीखें', 'मॉड्यूल और एक आसान क्विज़।'],
     ],
     statReports: 'रिपोर्ट दर्ज',
     statChecks: 'जाँचें की गईं',
@@ -99,9 +98,8 @@ const S = {
     analyse: 'तपासा',
     chips: ['पूर्णपणे तुमच्या ब्राउझरमध्ये चालते', 'AI नाही, ट्रॅकिंग नाही', 'प्रत्येक निर्णयाचे कारण दिसते'],
     cards: [
-      ['01 · तपासा', 'कारणांसह नियमांवर आधारित तपासणी.'],
-      ['02 · तक्रार', 'संदर्भ ID मिळवा आणि ट्रॅक करा.'],
-      ['03 · शिका', 'मॉड्यूल आणि सोपी क्विझ.'],
+      ['04 · तक्रार', 'संदर्भ ID मिळवा आणि ट्रॅक करा.'],
+      ['05 · शिका', 'मॉड्यूल आणि सोपी क्विझ.'],
     ],
     statReports: 'तक्रारी नोंदवल्या',
     statChecks: 'तपासण्या केल्या',

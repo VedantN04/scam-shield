@@ -1,14 +1,17 @@
 // TrustLens-style navbar: glass bar, plain text links with an underline for the current page,
 // a live "Threat:" pill, theme toggle, and the red "I've been scammed" button.
-import { Link, NavLink } from 'react-router-dom'
-import { AlertTriangle, Moon, Sun } from 'lucide-react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import { AlertTriangle, MessageSquareText, Moon, Phone, QrCode, Sun } from 'lucide-react'
 import { useLang, useRole } from '../hooks/useStore.js'
 import { LANG_OPTIONS, t } from './i18n.js'
 import { THREAT_COLORS, toggleTheme, useTheme, useThreat } from './theme.js'
 
 const NAV = [
   { to: '/', key: 'home', end: true },
-  { to: '/check', key: 'check' },
+  // The three Check tabs are separate items, each active only on its own tab.
+  { to: '/check?tab=message', key: 'checkMessage', tab: 'message', icon: MessageSquareText },
+  { to: '/check?tab=qr', key: 'checkQr', tab: 'qr', icon: QrCode },
+  { to: '/check?tab=phone', key: 'checkPhone', tab: 'phone', icon: Phone },
   { to: '/report', key: 'report' },
   { to: '/my-reports', key: 'myReports' },
   { to: '/alerts', key: 'alerts' },
@@ -17,6 +20,16 @@ const NAV = [
   { to: '/how-it-works', key: 'howItWorks' },
   { to: '/admin', key: 'admin', reviewerOnly: true },
 ]
+
+/** Which Check tab is showing (mirrors the Check page: ?tab=, else phone for a phone-looking ?q=, else message). */
+function activeCheckTab(pathname, search) {
+  if (pathname !== '/check') return null
+  const p = new URLSearchParams(search)
+  const tab = p.get('tab')
+  if (['message', 'qr', 'phone'].includes(tab)) return tab
+  const q = (p.get('q') || '').trim()
+  return /^\+?[\d\s\-()]{8,18}$/.test(q) && q.replace(/\D/g, '').length >= 8 ? 'phone' : 'message'
+}
 
 const linkClass = ({ isActive }) =>
   `shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[15px] transition ${
@@ -106,6 +119,8 @@ function ScammedButton({ lang }) {
 export default function Navbar() {
   const [lang, setLang] = useLang()
   const [role, setRole] = useRole()
+  const { pathname, search } = useLocation()
+  const checkTab = activeCheckTab(pathname, search)
   const links = NAV.filter((n) => !n.reviewerOnly || role === 'reviewer')
 
   return (
@@ -126,11 +141,23 @@ export default function Navbar() {
         </div>
       </div>
       <nav aria-label="Main" className="mx-auto flex max-w-5xl items-center gap-1 overflow-x-auto px-2.5 pb-1.5 [scrollbar-width:none]">
-        {links.map((n) => (
-          <NavLink key={n.to} to={n.to} end={n.end} className={linkClass}>
-            {t(n.key, lang)}
-          </NavLink>
-        ))}
+        {links.map((n) =>
+          n.tab ? (
+            <Link
+              key={n.to}
+              to={n.to}
+              aria-current={checkTab === n.tab ? 'page' : undefined}
+              className={`${linkClass({ isActive: checkTab === n.tab })} inline-flex items-center gap-1.5`}
+            >
+              <n.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {t(n.key, lang)}
+            </Link>
+          ) : (
+            <NavLink key={n.to} to={n.to} end={n.end} className={linkClass}>
+              {t(n.key, lang)}
+            </NavLink>
+          ),
+        )}
         <div className="ml-auto flex items-center gap-2 pl-3 md:hidden">
           <ThreatPill lang={lang} />
           <RoleToggle role={role} setRole={setRole} lang={lang} />
