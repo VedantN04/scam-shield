@@ -43,6 +43,18 @@ export const TL_ID = {
   phone_foreign_code: 'foreign',
   phone_telemarketing: 'telemarketing',
   phone_invalid: 'invalid-number',
+  // src/checker/extraRules.js
+  device_compromise: 'malware',
+  remote_access: 'remote',
+  account_takeover: 'account',
+  money_lost: 'lost',
+  fake_customer_care: 'care',
+  loan_harassment: 'loanapp',
+  sextortion: 'sextortion',
+  investment_doubling: 'invest',
+  lottery_prize: 'lottery',
+  delivery_fee: 'parcel',
+  id_update: 'kyc',
 }
 
 /** "Tip" line on each TrustLens flag card. */
@@ -74,6 +86,17 @@ export const TIPS = {
   phone_foreign_code: 'Verify the caller through an official channel before acting.',
   phone_telemarketing: 'Promotional numbers can be ignored or blocked.',
   phone_invalid: 'Spoofed or fake numbers often look like this. Do not trust caller ID.',
+  device_compromise: 'Disconnect from the internet, uninstall unknown apps and change passwords from another device.',
+  remote_access: 'Never install AnyDesk, TeamViewer or similar apps for someone who contacted you.',
+  account_takeover: 'Reset your password from the official site and turn on two-factor authentication.',
+  money_lost: 'Call 1930 and your bank right now to freeze the transaction. Every minute counts.',
+  fake_customer_care: 'Find support numbers only in the official app or website, never from a message or search ad.',
+  loan_harassment: 'Borrow only from RBI-registered lenders. Report harassment to 1930 and do not pay extra.',
+  sextortion: 'Do not pay. Keep evidence, block the sender and report to 1930.',
+  investment_doubling: 'No honest investment guarantees returns. Check SEBI registration first.',
+  lottery_prize: 'If you did not enter a contest, you did not win. Never pay a fee to claim a prize.',
+  delivery_fee: 'Check the courier’s official app or website instead of paying from a link.',
+  id_update: 'Update Aadhaar / PAN only on the official UIDAI or Income Tax portals, never via a message link.',
 }
 
 const MODE_TYPE = { link: 'url', upi: 'upi' }
