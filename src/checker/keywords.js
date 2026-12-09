@@ -43,7 +43,7 @@ export const TACTIC_KEYWORDS = {
   ],
   reward: [
     're:won', 'winner', 'prize', 'lottery', 'lucky draw', 'cashback', 'reward', 'bonus', 'refund', 'gift',
-    'congratulations', 'jackpot', 'kbc', 're:claim(?:ed)?', 'free gift',
+    'congratulations', 'jackpot', 'kbc', 're:claim(?:ed)?', 'free gift', 'guaranteed returns', 'guaranteed return', 'double your money',
     'inaam', 'jeeta', 'jeet',
     'इनाम', 'लॉटरी', 'कैशबैक', 'बोनस', 'रिफंड', 'जीत', 'बक्षीस', 'कॅशबॅक', 'परतावा',
   ],
@@ -64,7 +64,7 @@ export const ADVANCE_FEE = [
 export const TASK_BAIT = [
   're:earn\\s+(?:up\\s+to\\s+)?(?:rs\\.?|₹|inr)\\s*[\\d,]+(?:\\s*(?:daily|per\\s+day|a\\s+day|every\\s+day))?',
   're:(?:rs\\.?|₹|inr)\\s*[\\d,]+\\s*(?:daily|per\\s+day|a\\s+day|every\\s+day|per\\s+task)',
-  'guaranteed income', 'daily income', 'guaranteed daily', 'daily earning', 'daily earnings',
+  're:earn\\s+[\\d,]{3,}\\s*(?:per\\s+day|daily|a\\s+day|every\\s+day|per\\s+task)', 're:task[\\s-]based', 'guaranteed income', 'daily income', 'guaranteed daily', 'daily earning', 'daily earnings',
   're:(?:by\\s+|for\\s+)?(?:liking|like|rating|rate|reviewing|subscribing\\s+to)\\s+(?:youtube\\s+)?(?:posts|videos|products|hotels|reviews|channels)',
   're:task\\s+commission', 're:commission\\s+(?:per|on\\s+each|for\\s+every)\\s+task', 'prepaid task', 'merchant task', 'premium tasks',
   // hinglish / hi / mr

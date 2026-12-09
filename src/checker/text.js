@@ -46,6 +46,12 @@ const TYPE_RE = Object.fromEntries(Object.entries(TYPE_KEYWORDS).map(([k, v]) =>
  */
 export function matchPhrases(text, phraseList = PHRASES) {
   const toks = tokenize(text);
+  // Sentence index per token, so a fuzzy phrase match never spans several sentences.
+  let sent = 0;
+  toks.forEach((t, k) => {
+    if (k && /[.!?।\n]/.test(text.slice(toks[k - 1].end, t.start))) sent++;
+    t.sent = sent;
+  });
   const hits = [];
   for (const ph of phraseList) {
     const need = Math.max(2, Math.ceil(ph.words.length * 0.6));
@@ -55,7 +61,7 @@ export function matchPhrases(text, phraseList = PHRASES) {
       if (!ph.words.some((w) => wordsMatch(w, toks[i].word))) continue;
       const found = new Set();
       let last = i;
-      for (let j = i; j < Math.min(toks.length, i + win); j++) {
+      for (let j = i; j < Math.min(toks.length, i + win) && toks[j].sent === toks[i].sent; j++) {
         const w = ph.words.find((pw) => !found.has(pw) && wordsMatch(pw, toks[j].word));
         if (w) {
           found.add(w);

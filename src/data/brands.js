@@ -61,6 +61,16 @@ export const brands = {
       "note": "Verify payment requests in the official app."
     }
   ],
+  "global": [
+    {"name":"PayPal","officialDomains":["paypal.com"],"note":"Log in only through paypal.com or the official app."},
+    {"name":"Microsoft","officialDomains":["microsoft.com","live.com","office.com"],"note":"Microsoft never calls you about a virus or asks for remote access."},
+    {"name":"Netflix","officialDomains":["netflix.com"],"note":"Update payment details only inside the Netflix app or netflix.com."},
+    {"name":"Instagram","officialDomains":["instagram.com"],"note":"Instagram never asks you to verify your account through a DM link."}
+  ],
+  "travelTelecom": [
+    {"name":"IRCTC","officialDomains":["irctc.co.in"],"note":"Book and get refunds only on irctc.co.in or the official app."},
+    {"name":"Airtel","officialDomains":["airtel.in"],"note":"KYC and SIM changes happen only in the Airtel Thanks app or a store."}
+  ],
   "commerce": [
     {
       "name": "Amazon India",
