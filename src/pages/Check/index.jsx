@@ -3,6 +3,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { MessageSquareText, Phone, QrCode, Upload } from 'lucide-react'
 import { analyzeSync, detectType } from '../../checker/index.js'
 import { useBlocked, useLang, useReports } from '../../hooks/useStore.js'
+import { addAttempt } from '../../store.js'
+import { levelFromResult, useThreatLevel } from '../../layout/theme.js'
 import { t } from '../../layout/i18n.js'
 import { Card, PageHeader } from '../../layout/ui.jsx'
 import Result from './Result.jsx'
@@ -69,6 +71,9 @@ export default function Check() {
     return analyzeSync(submitted.value, { type: TAB_TYPE[submitted.tab], lang, reports, blocked })
   }, [submitted, lang, reports, blocked])
 
+  // TrustLens look: the page background takes on the result's threat level.
+  useThreatLevel(levelFromResult(result))
+
   useEffect(() => {
     if (submitted && resultRef.current && window.innerWidth < 1024) {
       resultRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -80,6 +85,7 @@ export default function Check() {
   const run = (value = draft, forTab = tab) => {
     if (!value.trim()) return
     setSubmitted({ value, tab: forTab })
+    addAttempt({ type: 'check', tab: forTab }) // counted on Home ("checks run")
   }
 
   const runSample = (value) => {
