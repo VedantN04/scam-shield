@@ -6,8 +6,8 @@ export function PageHeader({ title, subtitle, children }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-3xl font-bold leading-tight tracking-tight text-fg sm:text-4xl">{title}</h1>
-        {subtitle && <p className="mt-1.5 max-w-2xl text-muted">{subtitle}</p>}
+        <h1 className="text-[34px] leading-[1.1] font-extrabold tracking-[-0.02em] text-fg">{title}</h1>
+        {subtitle && <p className="mt-2 max-w-2xl text-muted">{subtitle}</p>}
       </div>
       {children}
     </div>
@@ -46,7 +46,7 @@ export function Placeholder({ title, subtitle, children }) {
   return (
     <>
       <PageHeader title={title} subtitle={subtitle} />
-      <div className="rounded-2xl border border-dashed border-border-strong bg-surface/50 p-8 text-center">
+      <div className="rounded-xl border border-dashed border-border-strong bg-surface p-8 text-center">
         <p className="text-lg font-semibold text-fg">{t('comingSoon', lang)}</p>
         {children}
       </div>
