@@ -192,6 +192,7 @@ const SCAM_TYPES = {
 // Tabs, QR / phone panels and the score breakdown.
 const MORE = {
   en: {
+    sendReview: 'Send for human review',
     tab_message: 'Message / Link',
     tab_qr: 'Scan QR',
     tab_phone: 'Check number',
@@ -215,6 +216,7 @@ const MORE = {
     calcNone: 'No rules fired, so the score is 0.',
   },
   hi: {
+    sendReview: 'मानव समीक्षा के लिए भेजें',
     tab_message: 'मैसेज / लिंक',
     tab_qr: 'QR स्कैन करें',
     tab_phone: 'नंबर जाँचें',
@@ -238,6 +240,7 @@ const MORE = {
     calcNone: 'कोई नियम लागू नहीं हुआ, इसलिए स्कोर 0 है।',
   },
   mr: {
+    sendReview: 'मानवी तपासणीसाठी पाठवा',
     tab_message: 'मेसेज / लिंक',
     tab_qr: 'QR स्कॅन करा',
     tab_phone: 'नंबर तपासा',

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { ShieldAlert } from 'lucide-react'
 import { updateReport } from '../../store.js'
 import { useLang, useReports, useRole } from '../../hooks/useStore.js'
@@ -167,7 +168,9 @@ export default function Admin() {
 
   return (
     <>
-      <PageHeader title={t('admin', lang)} subtitle="Review, prioritise and manage submitted reports." />
+      <PageHeader title={t('admin', lang)} subtitle="Review, prioritise and manage submitted reports.">
+        <Link to="/defence" className={btnPrimary}>J.A.R.V.I.S. vs U.L.T.R.O.N. review board →</Link>
+      </PageHeader>
 
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         <Stat label="Total reports" value={reports.length} />

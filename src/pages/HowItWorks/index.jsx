@@ -189,6 +189,18 @@ export default function HowItWorks() {
         ))}
       </ol>
 
+      <Link
+        to="/defence"
+        className="card flex flex-wrap items-center justify-between gap-3 transition hover:border-accent/60"
+      >
+        <span>
+          <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-accent">Phase 2 · Digital Defence Protocol</span>
+          <span className="block text-xl font-semibold text-fg">J.A.R.V.I.S. vs U.L.T.R.O.N.: human review of automated results</span>
+          <span className="block text-sm text-muted">Flagged items wait with U.L.T.R.O.N. until a reviewer clears or neutralises them. The automated score is kept next to every decision, with agreement %, false positives and false negatives.</span>
+        </span>
+        <ArrowRight className="h-5 w-5 shrink-0 text-accent" />
+      </Link>
+
       <p className="rounded-2xl border border-border bg-surface/70 px-5 py-4 text-center text-muted">
         <strong className="text-fg">No AI, no external APIs, every result is explainable.</strong> The checker can’t guarantee anything is safe.
       </p>
