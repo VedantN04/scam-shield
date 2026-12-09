@@ -49,7 +49,8 @@ export function matchPhrases(text, phraseList = PHRASES) {
   // Sentence index per token, so a fuzzy phrase match never spans several sentences.
   let sent = 0;
   toks.forEach((t, k) => {
-    if (k && /[.!?।\n]/.test(text.slice(toks[k - 1].end, t.start))) sent++;
+    // sentence punctuation, or a blanked-out link (long run of spaces) ends the window
+    if (k && /[.!?।\n]|\s{4,}/.test(text.slice(toks[k - 1].end, t.start))) sent++;
     t.sent = sent;
   });
   const hits = [];

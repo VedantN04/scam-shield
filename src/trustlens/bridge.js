@@ -101,23 +101,58 @@ export const TIPS = {
 
 const MODE_TYPE = { link: 'url', upi: 'upi' }
 
+// ---------- language of the input ----------
+const MR_WORDS = ['आहे', 'आहेत', 'आणि', 'तुमचे', 'तुमची', 'तुमचा', 'तुमच्या', 'तुम्हाला', 'करा', 'नाही', 'झाले', 'होईल', 'जाईल', 'केले', 'मध्ये', 'साठी', 'आत्ताच', 'लगेच', 'खाते', 'पाठवा', 'सांगा', 'द्या']
+const HI_WORDS = ['है', 'हैं', 'और', 'आपका', 'आपकी', 'आपके', 'करें', 'करो', 'नहीं', 'जाएगा', 'जाएगी', 'में', 'लिए', 'अभी', 'तुरंत', 'खाता', 'कृपया', 'बताएं', 'भेजें', 'दें']
+const countWords = (text, words) => words.reduce((n, w) => n + (text.match(new RegExp(`(^|[\\s,.!?।])${w}(?=$|[\\s,.!?।])`, 'gu')) || []).length, 0)
+
+/**
+ * Language to answer in: Devanagari input -> Marathi or Hindi (by common function words), otherwise English.
+ * @returns {'en'|'hi'|'mr'}
+ */
+export function detectLang(text) {
+  const t = String(text ?? '')
+  const dev = (t.match(/[\u0900-\u097F]/g) || []).length
+  const lat = (t.match(/[A-Za-z]/g) || []).length
+  if (!dev || dev < lat / 2) return 'en'
+  return countWords(t, MR_WORDS) > countWords(t, HI_WORDS) ? 'mr' : 'hi'
+}
+
+/** Severity-level tips in Hindi / Marathi (rule explanations themselves come localized from the engine). */
+const SEV_TIPS = {
+  hi: {
+    high: 'रुकें: कुछ भी क्लिक, भुगतान या साझा न करें। केवल आधिकारिक ऐप या नंबर से पुष्टि करें। पैसे गए हों तो तुरंत 1930 पर कॉल करें।',
+    medium: 'सावधान रहें: जल्दबाज़ी न करें और आधिकारिक माध्यम से पुष्टि करें।',
+    low: 'अकेले यह बड़ा खतरा नहीं है, पर बाकी संकेतों के साथ ध्यान रखें।',
+  },
+  mr: {
+    high: 'थांबा: काहीही क्लिक करू नका, पैसे भरू नका किंवा माहिती शेअर करू नका. फक्त अधिकृत ॲप किंवा नंबरवरून खात्री करा. पैसे गेले असल्यास लगेच 1930 वर कॉल करा.',
+    medium: 'सावध रहा: घाई करू नका आणि अधिकृत मार्गाने खात्री करा.',
+    low: 'एकट्याने हा मोठा धोका नाही, पण इतर संकेतांसोबत लक्ष ठेवा.',
+  },
+}
+const SEV_RANK = { high: 3, medium: 2, low: 1 }
+
 /**
  * TrustLens analyse(mode, text) backed by our engine.
  * mode: 'link' | 'message' | 'upi' (a phone number typed as a "message" gets our phone rules).
  * @returns {{ fs: object[], marks: number[][], result: object }}
  */
-export function analyseTL(mode, text, { reports, blocked } = {}) {
+export function analyseTL(mode, text, { reports, blocked, lang } = {}) {
   const value = String(text ?? '')
+  const outLang = lang || detectLang(value)
   let type = MODE_TYPE[mode]
   if (!type) type = detectType(value) === 'phone' ? 'phone' : detectType(value) === 'upi' ? 'upi' : 'text'
-  const result = analyzeSync(value, { type, reports, blocked, lang: 'en' })
+  const result = analyzeSync(value, { type, reports, blocked, lang: outLang })
   const fs = result.flags.map((f) => ({
     id: TL_ID[f.id] ?? f.id,
     rid: f.id,
     w: f.weight,
     t: f.label,
     why: f.explanation,
-    tip: f.detail || TIPS[f.id] || 'Verify through the official app or number before acting.',
+    sev: f.severity, // 'high' | 'medium' | 'low' -> red / yellow / green in the UI
+    // details and tips are English; for Hindi / Marathi input use a localized tip for the severity
+    tip: outLang === 'en' ? f.detail || TIPS[f.id] || 'Verify through the official app or number before acting.' : SEV_TIPS[outLang][f.severity],
     ev: f.matches.length ? [...new Set(f.matches.map((m) => m.text))] : [f.detail || f.label],
   }))
   // Two of our rules can share a TrustLens id (e.g. upi_reported / similar_report -> "reported"); keep ids unique.
@@ -127,8 +162,13 @@ export function analyseTL(mode, text, { reports, blocked } = {}) {
     seen.set(f.id, n + 1)
     if (n) f.id = `${f.id}-${n + 1}`
   }
-  const marks = result.highlights.map((h) => [h.start, h.end])
-  return { fs: fs.sort((a, b) => b.w - a.w), marks, result }
+  // [start, end, severity]: a highlight takes the most serious severity among the rules that matched it
+  const sevOf = Object.fromEntries(result.flags.map((f) => [f.id, f.severity]))
+  const marks = result.highlights.map((h) => {
+    const sev = (h.flagIds || []).map((id) => sevOf[id]).sort((x, y) => SEV_RANK[y] - SEV_RANK[x])[0] || 'medium'
+    return [h.start, h.end, sev]
+  })
+  return { fs: fs.sort((a, b) => b.w - a.w), marks, lang: outLang, result }
 }
 
 // ---------- reports ----------

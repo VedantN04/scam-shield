@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import seedReports from '../data/seedReports.json' with { type: 'json' }
 import { WEIGHTS } from '../checker/flags.js'
-import { TIPS, TL_ID, analyseTL, reportFromTL, reportToTL } from './bridge.js'
+import { TIPS, TL_ID, analyseTL, detectLang, reportFromTL, reportToTL } from './bridge.js'
 
 const KYC = 'Dear customer, your SBI account will be blocked today. Update KYC immediately: http://sbi-kyc-update.top/login and share the OTP to confirm.'
 
@@ -99,5 +99,44 @@ describe('reports: store <-> TrustLens', () => {
       expect(v.status).toBe(tl)
       expect(reportFromTL(v, { id: 'a', status: ours }).status).toBe(ours)
     }
+  })
+})
+
+describe('output language follows the input', () => {
+  it.each([
+    ['आपका खाता आज ब्लॉक हो जाएगा। ओटीपी हमें बताएं।', 'hi'],
+    ['तुमचे खाते ब्लॉक केले जाईल, आजच KYC अपडेट करा', 'mr'],
+    ['Your account will be blocked today', 'en'],
+    ['Aapka KYC band ho jayega', 'en'], // Latin-script Hinglish -> English labels
+  ])('%s -> %s', (text, lang) => expect(detectLang(text)).toBe(lang))
+
+  it('Hindi input -> Hindi flag labels, explanations and tips', () => {
+    const a = analyseTL('message', 'आपका खाता आज ब्लॉक हो जाएगा। ओटीपी हमें बताएं।')
+    expect(a.lang).toBe('hi')
+    expect(a.fs.map((f) => f.t)).toContain('धमकी या परिणाम')
+    for (const f of a.fs) expect(/[\u0900-\u097F]/.test(f.why + f.tip)).toBe(true)
+  })
+
+  it('Marathi input -> Marathi labels', () => {
+    const a = analyseTL('message', 'तुमचे खाते ब्लॉक केले जाईल, आजच KYC अपडेट करा')
+    expect(a.lang).toBe('mr')
+    expect(a.fs.map((f) => f.t)).toContain('धमकी किंवा परिणाम')
+  })
+})
+
+describe('severity colours: red serious, yellow medium, green minor', () => {
+  it('trojan / malware words are serious (red), link-in-message is minor (green)', () => {
+    const t = analyseTL('message', 'Your phone has a trojan horse virus, install this app to remove it')
+    expect(t.fs.find((f) => f.rid === 'device_compromise').sev).toBe('high')
+    expect(t.marks.every((m) => ['high', 'medium', 'low'].includes(m[2]))).toBe(true)
+    expect(t.marks.some((m) => m[2] === 'high')).toBe(true)
+    const k = analyseTL('message', 'Update KYC immediately at http://sbi-kyc-update.top/login')
+    expect(k.fs.find((f) => f.rid === 'link_in_message').sev).toBe('low')
+    expect(k.fs.find((f) => f.rid === 'urgency').sev).toBe('medium')
+  })
+  it('a highlight takes the most serious severity of the rules matching it', () => {
+    const a = analyseTL('message', 'Share the OTP now or your account will be blocked today.')
+    const otp = a.marks.find(([s, e]) => 'Share the OTP now or your account will be blocked today.'.slice(s, e).includes('OTP'))
+    expect(otp[2]).toBe('high')
   })
 })

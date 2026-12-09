@@ -96,6 +96,31 @@ body[data-lv="0"]{--rl:#15803D}body[data-lv="1"]{--rl:#DC2626}body[data-lv="2"]{
 :root:not([data-theme="dark"]) body[data-lv="3"]{--gl:rgba(255,255,255,.18)}
 :root:root body::after{content:"";display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(var(--gl) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,var(--gl) 1px,transparent 1px) 0 0/40px 40px;-webkit-mask-image:none;mask-image:none}
 .msg{max-width:88%;padding:10px 12px;border-radius:12px;margin:8px 0;border:1px solid var(--bd);white-space:pre-wrap;word-break:break-word}.msg.u{margin-left:auto;background:var(--c1);color:var(--btx)}#log{max-height:52vh;overflow:auto}
+
+/* ===== Scam Shield fixes (appended; original TrustLens CSS above is unchanged) ===== */
+/* 1. Theme toggle + threat pill always visible: the nav wraps instead of scrolling them off-screen */
+nav{flex-wrap:wrap;overflow-x:visible;row-gap:6px}
+#tl{margin-left:auto}#th{flex-shrink:0;font-size:18px;line-height:1;padding:8px 12px}
+/* 2. Grid lines clearly visible in light, dark and on the red screen */
+:root{--gl:rgba(90,100,118,.30)}:root[data-theme="dark"]{--gl:rgba(205,212,224,.20)}
+:root:not([data-theme="dark"]) body[data-lv="3"]{--gl:rgba(255,255,255,.26)}
+:root:root body::after{background:linear-gradient(var(--gl) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,var(--gl) 1px,transparent 1px) 0 0/40px 40px}
+/* 3. Screen tint: green = nothing serious, yellow = medium, red = serious; faster fade */
+:root:root{--l0:#A7F0C0;--l1:#FDE68A;--l2:#F8A3A3;--l3:#B91C1C}
+:root[data-theme="dark"]{--l0:#14532D;--l1:#6B4E0A;--l2:#7F1D1D;--l3:#9B1C1C}
+:root:root body{transition:background-color .9s cubic-bezier(.4,0,.2,1)}
+body[data-lv="1"]{--rl:#B45309}
+/* 4. Severity colours: red = serious, yellow = medium, green = minor */
+mark.sev-high{background:rgba(220,38,38,.30);box-shadow:inset 0 -2px #DC2626}
+mark.sev-medium{background:rgba(245,158,11,.38);box-shadow:inset 0 -2px #D97706}
+mark.sev-low{background:rgba(34,197,94,.30);box-shadow:inset 0 -2px #16A34A}
+:root[data-theme="dark"] mark.sev-high{background:rgba(248,113,113,.38)}:root[data-theme="dark"] mark.sev-medium{background:rgba(251,191,36,.34)}:root[data-theme="dark"] mark.sev-low{background:rgba(74,222,128,.30)}
+.sevcard{border-left-width:5px!important}.sevcard.sev-high{border-left-color:#DC2626!important}.sevcard.sev-medium{border-left-color:#D97706!important}.sevcard.sev-low{border-left-color:#16A34A!important}
+.sevdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.sevdot.sev-high{background:#DC2626}.sevdot.sev-medium{background:#F59E0B}.sevdot.sev-low{background:#22C55E}
+.sevhead{display:flex;align-items:center;gap:8px;margin:18px 0 4px;font-weight:800}
+.sevchip{display:inline-block;margin:3px;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:600;color:#fff}
+.sevchip.sev-high{background:#DC2626}.sevchip.sev-medium{background:#D97706}.sevchip.sev-low{background:#16A34A}
 </style></head><body>
 <nav aria-label="Main"><b>◈ TrustLens</b><a href="#">Home</a><a href="#check">Check</a><a href="#report">Report</a><a href="#track">Track</a><a href="#learn">Learn</a><a href="#quiz">Quiz</a><a href="#radar">Radar</a><a href="#defence">Defence</a><a href="#assistant">Assistant</a><a href="#dashboard">Current time data</a><a href="#help">Help</a><span id="tl" role="status">Threat: idle</span><button id="th" aria-label="Toggle theme">◐</button></nav>
 <main id="app"></main>
