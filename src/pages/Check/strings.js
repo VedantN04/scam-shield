@@ -1,3 +1,5 @@
+import { getScamLabel, isScamType } from '../../lib/reports.js'
+
 // Check page strings (en / hi / mr). Flag labels + explanations come from the engine (src/data/ruleText.js).
 const STRINGS = {
   en: {
@@ -267,6 +269,7 @@ export const s = (key, lang = 'en') =>
 /** Scam type label; unknown types are prettified ("job_task" -> "Job task"). */
 export const scamTypeLabel = (type, lang = 'en') => {
   if (!type) return null
+  if (isScamType(type)) return getScamLabel(type, lang) // shared list in src/lib/reports.js
   const entry = SCAM_TYPES[type]
   if (entry) return entry[lang] ?? entry.en
   const pretty = String(type).replace(/[_-]+/g, ' ')

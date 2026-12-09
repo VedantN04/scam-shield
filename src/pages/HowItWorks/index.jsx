@@ -28,7 +28,7 @@ const FEATURES = [
     name: 'Message & link checker',
     what: 'Spots urgency, threats, OTP / PIN requests and fake links in any SMS or WhatsApp message.',
     how: [
-      'Weighted rule engine: 25 rules, each adds fixed points (OTP request +30, “enter PIN to receive money” +35, threat +20…). Score = sum, capped at 100; low < 30, suspicious 30–60, high > 60.',
+      'Weighted rule engine: 27 rules, each adds fixed points (OTP request +30, “enter PIN to receive money” +35, threat +20…). Score = sum, capped at 100; low < 30, suspicious 30–60, high > 60.',
       'Links are parsed with the browser URL API: http instead of https, raw IP hosts, the “@” trick, xn-- punycode, 30 risky domain endings and 20 link shorteners.',
       'Levenshtein distance (1–2 edits) against 17 official domains of 16 Indian banks, wallets and boards catches look-alikes like sbl-netbanking.top and icicbank.com.',
     ],

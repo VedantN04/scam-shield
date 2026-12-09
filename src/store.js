@@ -10,6 +10,7 @@ const KEYS = {
   attempts: 'attempts',
   blocked: 'blocked',
   seeded: 'seeded',
+  reviews: 'reviews',
 }
 export const CHANGE_EVENT = 'scam-shield:change'
 
@@ -94,4 +95,31 @@ export function blockNumber(number, extra = {}) {
   const list = getBlocked()
   if (!digits(number) || list.some((b) => digits(b.number) === digits(number))) return list
   return write(KEYS.blocked, [{ number: String(number).trim(), blockedAt: new Date().toISOString(), ...extra }, ...list])
+}
+
+// Review board items (J.A.R.V.I.S. / U.L.T.R.O.N.), newest first. Shape + rules in src/lib/review.js;
+// seeding and actions in src/lib/reviewActions.js. `null` = never seeded.
+export const getReviews = () => read(KEYS.reviews, null) ?? []
+export const reviewsSeeded = () => read(KEYS.reviews, null) != null
+export const setReviews = (items) => write(KEYS.reviews, items)
+export const newReviewId = () => newId('rev')
+
+export function addReviewItem(item) {
+  write(KEYS.reviews, [item, ...getReviews()])
+  return item
+}
+
+/**
+ * Replace an item by id. The stored `automated` result always wins: a write can never
+ * overwrite what the automated check originally said.
+ */
+export function saveReviewItem(item) {
+  let saved = null
+  const next = getReviews().map((it) => {
+    if (it.id !== item.id) return it
+    saved = { ...item, automated: it.automated }
+    return saved
+  })
+  write(KEYS.reviews, next)
+  return saved
 }

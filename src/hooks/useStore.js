@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
-import { CHANGE_EVENT, getAttempts, getBlocked, getLang, getReports, getRole, setLang, setRole } from '../store.js'
+import { CHANGE_EVENT, getAttempts, getBlocked, getLang, getReports, getReviews, getRole, setLang, setRole } from '../store.js'
 
 function subscribe(callback) {
   window.addEventListener(CHANGE_EVENT, callback)
@@ -30,3 +30,4 @@ export function useRole() {
 export const useReports = () => useStoreValue(getReports)
 export const useAttempts = () => useStoreValue(getAttempts)
 export const useBlocked = () => useStoreValue(getBlocked)
+export const useReviews = () => useStoreValue(getReviews)

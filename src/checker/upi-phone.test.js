@@ -101,7 +101,7 @@ describe('similar reports', () => {
     expect(r.similarReports[0]).toMatchObject({ id: 'demo-rpt-004', matchedOn: 'text', similarity: 1 });
     expect(ids(r)).toContain('similar_report');
     expect(r.scamType).toBe('job_task');
-    expect(r.risk).toBe('medium');
+    expect(r.risk).toBe('high'); // similar_report + advance_fee + task_bait
   });
 
   it('only returns > 0.3 and at most 3', () => {
