@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { AlertTriangle, Menu, ShieldCheck, X } from 'lucide-react'
 import { useLang, useRole } from '../hooks/useStore.js'
 import { LANG_OPTIONS, t } from './i18n.js'
 
@@ -12,18 +13,20 @@ const NAV = [
   { to: '/admin', key: 'admin', reviewerOnly: true },
 ]
 
-function ShieldIcon({ className = 'h-7 w-7' }) {
+function Logo({ lang }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
-      <path d="M12 2.5 4 5.5v6c0 5 3.4 8.9 8 10 4.6-1.1 8-5 8-10v-6l-8-3Z" fill="currentColor" />
-      <path d="m8.5 12 2.5 2.5 4.5-5" stroke="#0f1f3d" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+    <Link to="/" className="group flex shrink-0 items-center gap-2.5">
+      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/12 text-accent ring-1 ring-accent/30 transition group-hover:shadow-glow">
+        <ShieldCheck className="h-5 w-5" strokeWidth={2.25} />
+      </span>
+      <span className="text-lg font-bold tracking-tight text-fg">{t('appName', lang)}</span>
+    </Link>
   )
 }
 
 function RoleToggle({ role, setRole, lang }) {
   return (
-    <div className="inline-flex rounded-full bg-navy-800 p-0.5 text-sm" role="group" aria-label="Role">
+    <div className="inline-flex rounded-full border border-border bg-surface p-0.5 text-sm" role="group" aria-label="Role">
       {['user', 'reviewer'].map((r) => (
         <button
           key={r}
@@ -31,7 +34,7 @@ function RoleToggle({ role, setRole, lang }) {
           onClick={() => setRole(r)}
           aria-pressed={role === r}
           className={`rounded-full px-3 py-1 font-medium transition ${
-            role === r ? 'bg-white text-navy-900 shadow-sm' : 'text-navy-200 hover:text-white'
+            role === r ? 'bg-accent/15 text-accent' : 'text-muted hover:text-fg'
           }`}
         >
           {t(r, lang)}
@@ -48,10 +51,10 @@ function LangPicker({ lang, setLang }) {
       <select
         value={lang}
         onChange={(e) => setLang(e.target.value)}
-        className="cursor-pointer rounded-full border-0 bg-navy-800 py-1 pl-3 pr-2 text-sm font-medium text-white outline-none ring-1 ring-navy-700 focus:ring-2 focus:ring-white"
+        className="cursor-pointer rounded-full border border-border bg-surface py-1 pr-2 pl-3 text-sm font-medium text-fg outline-none transition hover:border-border-strong focus:border-accent"
       >
         {LANG_OPTIONS.map((o) => (
-          <option key={o.code} value={o.code} className="text-navy-900">
+          <option key={o.code} value={o.code}>
             {o.label}
           </option>
         ))}
@@ -64,9 +67,9 @@ function ScammedButton({ lang, className = '' }) {
   return (
     <Link
       to="/alerts"
-      className={`inline-flex items-center justify-center gap-1.5 rounded-full bg-risk-high px-4 py-1.5 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-danger px-4 py-1.5 text-sm font-semibold text-white shadow-[0_6px_20px_-6px_rgb(239_68_68/0.7)] transition hover:bg-red-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger ${className}`}
     >
-      <span aria-hidden="true">⚠</span>
+      <AlertTriangle className="h-4 w-4" />
       {t('scammed', lang)}
     </Link>
   )
@@ -82,19 +85,16 @@ export default function Navbar() {
 
   const links = NAV.filter((n) => !n.reviewerOnly || role === 'reviewer')
   const linkClass = ({ isActive }) =>
-    `rounded-lg px-3 py-2 text-[15px] font-medium transition ${
-      isActive ? 'bg-navy-800 text-white' : 'text-navy-200 hover:bg-navy-800/60 hover:text-white'
+    `relative rounded-lg px-3 py-2 text-[15px] font-medium transition ${
+      isActive ? 'bg-accent/10 text-accent' : 'text-muted hover:bg-white/5 hover:text-fg'
     }`
 
   return (
-    <header className="sticky top-0 z-20 bg-navy-900 text-white shadow-md">
+    <header className="sticky top-0 z-30 border-b border-border/80 bg-bg/70 backdrop-blur-xl supports-[backdrop-filter]:bg-bg/60">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
-        <Link to="/" className="flex items-center gap-2 text-white">
-          <ShieldIcon />
-          <span className="text-lg font-bold tracking-tight">{t('appName', lang)}</span>
-        </Link>
+        <Logo lang={lang} />
 
-        <nav className="ml-4 hidden items-center gap-1 lg:flex">
+        <nav className="ml-3 hidden items-center gap-0.5 xl:flex">
           {links.map((n) => (
             <NavLink key={n.to} to={n.to} className={linkClass}>
               {t(n.key, lang)}
@@ -102,30 +102,28 @@ export default function Navbar() {
           ))}
         </nav>
 
-        <div className="ml-auto hidden items-center gap-2 lg:flex">
+        <div className="ml-auto hidden items-center gap-2 xl:flex">
           <RoleToggle role={role} setRole={setRole} lang={lang} />
           <LangPicker lang={lang} setLang={setLang} />
           <ScammedButton lang={lang} />
         </div>
 
-        <div className="ml-auto flex items-center gap-2 lg:hidden">
+        <div className="ml-auto flex items-center gap-2 xl:hidden">
           <ScammedButton lang={lang} className="px-3 text-xs sm:text-sm" />
           <button
             type="button"
             onClick={() => setOpenOn(open ? null : pathname)}
             aria-expanded={open}
             aria-label={t('menu', lang)}
-            className="rounded-lg p-2 text-navy-100 hover:bg-navy-800"
+            className="rounded-lg p-2 text-muted transition hover:bg-white/5 hover:text-fg"
           >
-            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              {open ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
-            </svg>
+            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
         </div>
       </div>
 
       {open && (
-        <div className="border-t border-navy-800 px-4 pb-4 lg:hidden">
+        <div className="border-t border-border px-4 pb-4 xl:hidden">
           <nav className="flex flex-col gap-1 py-3">
             {links.map((n) => (
               <NavLink key={n.to} to={n.to} className={linkClass}>

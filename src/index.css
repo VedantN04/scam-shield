@@ -1,33 +1,125 @@
 @import "tailwindcss";
 
+/*
+ * Dark "security product" theme.
+ *
+ * New code should use the semantic tokens: bg-bg, bg-surface, border-border,
+ * text-fg / text-muted / text-faint, text-accent, text-danger / warning / safe.
+ *
+ * The navy-* scale (and a few light tints) are remapped for dark mode so pages written
+ * for the old light theme pick up the new look without being edited:
+ *   text-navy-900…500  → light → muted text      bg-navy-50/100 → raised dark tints
+ *   border/ring-navy-* → dark borders            bg-navy-700…900 → accent fills (see bottom)
+ */
 @theme {
   /* Mukta covers Latin + Devanagari, so English / हिंदी / मराठी share one font. */
   --font-sans: "Mukta", ui-sans-serif, system-ui, sans-serif;
 
-  --color-navy-50: #f2f5fb;
-  --color-navy-100: #e1e8f5;
-  --color-navy-200: #c3d0ea;
-  --color-navy-300: #94abd6;
-  --color-navy-500: #3d5f9e;
-  --color-navy-600: #2b4a85;
-  --color-navy-700: #1f3a6d;
-  --color-navy-800: #172c54;
-  --color-navy-900: #0f1f3d;
+  /* Core palette */
+  --color-bg: #0b1220;
+  --color-surface: #111a2e;
+  --color-surface-2: #16213a;
+  --color-border: #1f2a44;
+  --color-border-strong: #2c3a5c;
+  --color-fg: #f1f5fb;
+  --color-muted: #9aa8c3;
+  --color-faint: #64748b;
+  --color-accent: #22d3ee;
+  --color-accent-strong: #67e8f9;
+  --color-danger: #ef4444;
+  --color-warning: #f59e0b;
+  --color-safe: #22c55e;
 
-  /* Risk colours */
-  --color-risk-high: #dc2626;
-  --color-risk-medium: #d97706;
-  --color-risk-low: #16a34a;
+  /* Risk colours (used by RiskBadge and pages) */
+  --color-risk-high: #ef4444;
+  --color-risk-medium: #f59e0b;
+  --color-risk-low: #22c55e;
 
-  --shadow-card: 0 1px 2px rgb(15 31 61 / 0.04), 0 4px 16px rgb(15 31 61 / 0.06);
+  /* navy-* remapped for dark: low numbers = subtle surfaces, high numbers = strong text */
+  --color-navy-50: #141e35;
+  --color-navy-100: #1a2541;
+  --color-navy-200: #1f2a44;
+  --color-navy-300: #3b4a6b;
+  --color-navy-400: #64748b;
+  --color-navy-500: #8b9abb;
+  --color-navy-600: #a6b3cc;
+  --color-navy-700: #c5d0e3;
+  --color-navy-800: #dde5f2;
+  --color-navy-900: #f1f5fb;
+
+  /* Light status tints → translucent dark tints */
+  --color-red-50: rgb(239 68 68 / 0.12);
+  --color-red-200: rgb(239 68 68 / 0.35);
+  --color-amber-50: rgb(245 158 11 / 0.12);
+  --color-amber-200: rgb(245 158 11 / 0.35);
+  --color-amber-800: #fcd34d;
+  --color-green-50: rgb(34 197 94 / 0.12);
+  --color-green-200: rgb(34 197 94 / 0.35);
+  --color-teal-50: rgb(45 212 191 / 0.12);
+  --color-teal-700: #5eead4;
+
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 10px 30px -12px rgb(0 0 0 / 0.6);
+  --shadow-glow: 0 0 0 1px rgb(34 211 238 / 0.25), 0 10px 40px -10px rgb(34 211 238 / 0.45);
 }
 
 @layer base {
+  :root {
+    color-scheme: dark;
+  }
+  html {
+    background-color: var(--color-bg);
+  }
   body {
-    @apply bg-navy-50 text-navy-900 antialiased;
+    @apply bg-bg font-sans text-fg antialiased;
+    /* Faint grid on every page */
+    background-image:
+      linear-gradient(rgb(148 163 184 / 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(148 163 184 / 0.045) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  h1, h2, h3 {
+    @apply tracking-tight;
+  }
+  ::selection {
+    background: rgb(34 211 238 / 0.3);
+  }
+  option {
+    background-color: var(--color-surface);
+    color: var(--color-fg);
   }
 }
 
 @utility card {
-  @apply rounded-2xl bg-white p-5 shadow-card ring-1 ring-navy-100;
+  @apply rounded-2xl border border-border bg-surface p-5 shadow-card;
+}
+
+@utility glow-hero {
+  background:
+    radial-gradient(60% 55% at 70% 35%, rgb(34 211 238 / 0.16), transparent 70%),
+    radial-gradient(45% 50% at 15% 20%, rgb(59 130 246 / 0.14), transparent 70%);
+}
+
+/*
+ * Compatibility for pages written against the light theme (unlayered, so they win
+ * over utilities): white surfaces become dark surfaces, dark navy fills become accent fills.
+ */
+.bg-white,
+.bg-white\/60 {
+  background-color: var(--color-surface);
+}
+.bg-navy-700,
+.bg-navy-800,
+.bg-navy-900 {
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+.bg-navy-700.text-white,
+.bg-navy-800.text-white,
+.bg-navy-900.text-white,
+.bg-navy-700 .text-white,
+.bg-navy-900 .text-white {
+  color: var(--color-bg);
+}
+.bg-navy-900:hover:not(:disabled) {
+  background-color: var(--color-accent-strong);
 }
